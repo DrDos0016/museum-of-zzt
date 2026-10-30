@@ -5,8 +5,8 @@
 
 {% block style %}<style>
 
-#workspace input[type=button] { height:30px; }
-#workspace input[name=filename] { height:26px; width: 12ch; font-family:"cp437", monospace; font-size:14pt;}
+#save input[type=button] { height:30px; }
+#save input[name=filename] { height:26px; width: 12ch; font-family:"cp437", monospace; font-size:14pt;}
 
 .subheading
 {
@@ -24,6 +24,8 @@
 
 #weave-element-table input[type=number] { width:8ch; }
 #weave-element-table input[name=fg], #weave-element-table input[name=bg], #weave-element-table input[name=char] { width:6ch; }
+
+.input-key { width:6ch; text-align:center; }
 
 .ascii-selected-highlight { margin-bottom:4px; }
 
@@ -107,7 +109,7 @@
     padding:7px 16px 7px 16px;
 }
 
-#keybind-table
+#weave-keybind-table
 {
     width:auto;
     text-align:center;
@@ -115,6 +117,11 @@
 
 input[name=keybind-key] { width:5ch; text-align:center; margin:auto; }
 input[name=keybind-row] { width:6ch; margin:auto; }
+
+#weave-sidebar-custom-table
+{
+    max-width:600px;
+}
 </style>{% endblock %}
 
 {% block scripts %}
@@ -133,7 +140,11 @@ console.log("P", PROPERTIES);
 </script>
 
 <script>
+let MAX_COUNTERS = 114;
+let MAX_FLAGS = 99;
 var WORKING_APPEARANCE = {"fg": "White", "bg": "Black", "char": "0"};
+
+let LOADING_DATA = {"imported_counters": 0, "imported_flags": 0, "update_heights": true};
 
 // This is easier than modifying the widgets
 let museum_color_to_weave_color = {
@@ -150,6 +161,7 @@ var handler = null;
 var working_filename = "TEMPLATE.CFG"
 function handle_uploaded_file(file, ext)
 {
+    console.log("Handling uploaded file?", file, ext);
     working_filename = file.name;
     handler = weave_cfg_handler;
 
@@ -162,25 +174,85 @@ function handle_uploaded_file(file, ext)
         handler.bytes = array;
         handler.parse_bytes();
         $("input[name=filename]").val(working_filename)
-        initialize_editor(handler.encoded_text);
+        parse_uploaded_config(handler.encoded_text);
     }
     let bytes = reader.readAsArrayBuffer(file);
 }
 
-function initialize_editor(encoded_text)
+function parse_uploaded_config(encoded_text)
 {
-    $("#workspace").hide();
-    //$("#high-score-table").empty();
-    //$("#high-score-table").html(output);
-    text_to_interface(encoded_text);
-    //w_cfg_to_list();
-    //load_form();
+    //text_to_interface(encoded_text);
+
+    let lines = encoded_text.split("\n");
+    for (let idx=0; idx < lines.length; idx++)
+    {
+        let line = lines[idx].trim();
+        if (line == "" || line.startsWith("#"))
+            continue;
+
+        let components = line.split("=");
+        let config_key = components[0].trim();
+        let config_raw_value = components[1].trim();
+        //console.log("KEY", config_key, "RAWVAL", config_raw_value);
+
+        let value = config_raw_value;
+        if (config_raw_value.startsWith('"') && config_raw_value.endsWith('"'))
+            value = config_raw_value.slice(1, -1);
+        else if (config_raw_value.startsWith("'") && config_raw_value.endsWith("'"))
+            value = config_raw_value.slice(1, -1);
+
+        set_config_setting(config_key, value);
+    }
+
     $("#weave-cfg-raw").val(encoded_text);
-    $("#workspace").show();
 }
+
+function set_config_setting(config_key, value)
+{
+
+    console.log("Setting", config_key, "=", value);
+    if (config_key == "world.counter")
+    {
+        set_world_counter(value);
+        return true;
+    }
+    if (config_key == "world.flag")
+    {
+        set_world_flag(value);
+        return true;
+    }
+    // Default
+    $("input[name=" + config_key.replaceAll(".", "\\.") + "]").val(value);
+    $("select[name=" + config_key.replaceAll(".", "\\.") + "]").val(value);
+}
+
+function set_world_counter(value)
+{
+    LOADING_DATA.update_heights = false;
+    if (LOADING_DATA.imported_counters >= parseInt($("#world-counter-count").text()))
+        counter_add();
+
+    $($("input[name=world\\.counter]")[LOADING_DATA.imported_counters]).val(value);
+    LOADING_DATA.imported_counters++;
+    LOADING_DATA.update_heights = true;
+}
+
+function set_world_flag(value)
+{
+    console.log("FLAG TIME", value);
+    LOADING_DATA.update_heights = false;
+    if (LOADING_DATA.imported_flags >= parseInt($("#world-flag-count").text()))
+        flag_add();
+
+    $($("input[name=world\\.flag]")[LOADING_DATA.imported_flags]).val(value);
+    LOADING_DATA.imported_flags++;
+    LOADING_DATA.update_heights = true;
+}
+
 
 function text_to_interface(text)
 {
+    // TODO: UNUSED?
     let lines = text.split("\n");
     for (let idx=0; idx < lines.length; idx++)
     {
@@ -309,55 +381,190 @@ function load_form()
     $("#weave-cfg-form").html(output);
 }
 
-function dump_config()
+function write_section_elements()
 {
-    console.log("Dumping config");
-    let output_config = get_config_header();
-
-    // Get elements
+    let output = "# ELEMENTS\n";
     for (let idx = 0; idx < $("tr.weave-element").length; idx++)
     {
         let row = $("tr.weave-element")[idx];
         let name = $(row).data("element-name");
 
         let val;
-        output_config += "# " + name.toUpperCase() + "\n";
-        output_config += make_config_line(row, "input[name=cycle]");
-        output_config += make_config_line(row, "select[name=canshoot]");
-        output_config += make_config_line(row, "select[name=canput]");
-        output_config += make_config_line(row, "select[name=walkable]");
-        output_config += make_config_line(row, "select[name=pushable]");
-        output_config += make_config_line(row, "select[name=seedark]");
+        output += "## " + name + "\n";
+        output += make_config_line(row, "input[name=cycle]");
+        output += make_config_line(row, "select[name=canshoot]");
+        output += make_config_line(row, "select[name=canput]");
+        output += make_config_line(row, "select[name=walkable]");
+        output += make_config_line(row, "select[name=pushable]");
+        output += make_config_line(row, "select[name=seedark]");
 
-        output_config += make_config_line(row, "input[name=p1]");
-        output_config += make_config_line(row, "input[name=p2]");
-        output_config += make_config_line(row, "input[name=p3]");
+        output += make_config_line(row, "input[name=p1]");
+        output += make_config_line(row, "input[name=p2]");
+        output += make_config_line(row, "input[name=p3]");
 
-        let message_keys = ["touch", "touch1", "touch2", "fail1", "fail2", "fail", true];
-        for (let i = 0; idx < message_keys.length; i++)
+        let message_keys = ["touch", "touch1", "touch2", "fail1", "fail2"];
+        for (let i = 0; i < message_keys.length; i++)
         {
-            output_config += make_config_line(row, "input[name=msg\\." + message_keys[i] + "]", true);
+            output += make_config_line(row, "input[name=msg\\." + message_keys[i] + "]", true);
         }
 
         let sound_keys = ["touch", "tick", "tock", "explode", "fail", "start", "song", "end"];
-        for (let i = 0; idx < sound_keys.length; i++)
+        for (let i = 0; i < sound_keys.length; i++)
         {
-            output_config += make_config_line(row, "input[name=snd\\." + sound_keys[i] + "]", true);
+            output += make_config_line(row, "input[name=snd\\." + sound_keys[i] + "]", true);
         }
+    }
+    return output;
+}
 
+function write_section_counters_and_flags(section_name)
+{
+    // Counters and Flags
+    let maximum = {"counter": MAX_COUNTERS, "flag": MAX_FLAGS};
+    let output = "";
+    let used = 0;
+
+    for (let idx = 0; idx < $("#weave-" + section_name + "-table input[name=" + section_name + "]").length; idx++)
+    {
+        let v = $($("#weave-" + section_name + "-table input[name=" + section_name + "]")[idx]).val();
+        if (v)
+        {
+            output += 'world.' + section_name + ' = "' + v + '"\n';
+            used++;
+        }
+    }
+    let section_header = "# " + section_name.toUpperCase() + "S - Using " + used + " of " + maximum[section_name] + "\n";
+    return section_header + output;
+}
+
+function write_section_key_binds()
+{
+    // Key Binds
+    let output = "# KEY BINDS\n";
+    let binds = [];
+    let bind = {};
+    for (let idx = 0; idx < $("#weave-keybind-table input").length; idx++)
+    {
+        let target = $("#weave-keybind-table input")[idx];
+        console.log($(target).attr("name"), $(target).val());
+        switch ((idx + 1)  % 4) {
+            case 1:
+                bind.row = $(target).val();
+                break;
+            case 2:
+                bind.key = $(target).val();
+                break;
+            case 3:
+                bind.text = $(target).val();
+                break;
+            case 0:
+                bind.label = $(target).val();
+                binds.push(bind)
+                bind = {};
+                break;
+        }
     }
 
+    for (let b = 0; b < binds.length; b++)
+    {
+        if (! binds[b].key)
+            continue;
+        if (binds[b].text)
+        output += 'input.' + (b+1) + '.keybind = "' + binds[b].key.toUpperCase() + ',\''+ binds[b].text + '\'"\n';
+        else
+            output += 'input.' + (b+1) + '.keybind = "' + binds[b].key.toUpperCase() + '"\n';
+        output += 'input.' + (b+1) + '.siderbar.row = "' + binds[b].row + '"\n';
+        output += 'input.' + (b+1) + '.label = "' + binds[b].label + '"\n';
+    }
+
+    console.log(binds);
+    return output;
+}
+
+function write_section_sidebar_standard()
+{
+    let output = "# SIDEBAR\n";
+    output += "## Standard Sidebar Counters\n";
+    let counters = ["time", "health", "ammo", "torches", "gems", "score", "keys"];
+    for (let i in counters)
+    {
+        let counter = counters[i];
+        let v = $("input[name=counter\\." + counter + "]").val();
+        let dv = $("input[name=counter\\." + counter + "]").attr("placeholder");
+        console.log(counter, v, dv);
+
+        // Record non-defaults
+        if (v != dv)
+        {
+            output += 'counter.' + counter + ' = "' + v + '"\n';
+        }
+    }
+    return output;
+}
+
+function write_section_sidebar_custom()
+{
+    let output = "## Custom Sidebar Counters\n";
+    let query = $("#weave-sidebar-custom-table").find("input, select");
+    let row = 2; // Will start at 3 in loop
+    let entries = [];
+    for (let i = 0; i < 44; i+= 4)
+    {
+        row += 1;
+        let counter = $(query[i]).val();
+        let icon = $(query[i + 1]).val();
+        console.log("ROW", row, "COUNTER", counter, "ICON", icon);
+        entries.push({"row": row, "counter": counter, "icon": icon});
+    }
+
+    for (let i = 2; i < 44; i+= 4)
+    {
+        row += 1;
+        let counter = $(query[i]).val();
+        let icon = $(query[i + 1]).val();
+        console.log("ROW", row, "COUNTER", counter, "ICON", icon);
+        entries.push({"row": row, "counter": counter, "icon": icon});
+    }
+
+    for (let i in entries)
+    {
+        if (entries[i].counter)
+            output += 'sidebar.' + entries[i].row + '.counter = [' + entries[i].icon + ',"' + entries[i].counter + '"]\n';
+        //#sidebar.9.counter = [6,"Torches:"]
+    }
+    return output;
+}
+
+function dump_config()
+{
+    console.log("Dumping config");
+    let output_config = get_config_header();
+
+    output_config += write_section_elements();
+    output_config += write_section_counters_and_flags("counter");
+    output_config += write_section_counters_and_flags("flag");
+    output_config += write_section_key_binds();
+    output_config += write_section_sidebar_standard();
+    output_config += write_section_sidebar_custom();
     $("#weave-cfg-raw").val(output_config);
 }
 
 function make_config_line(row, selector, quoted)
 {
-    console.log("SEL", selector);
-    let val = $(row).find(selector).val();
-    if (val == undefined)
+    let target = $(row).find(selector);
+    let prop =$(target).attr("name");
+    let default_value = $(target).attr("placeholder");
+    let val = $(target).val();
+
+    if (val == "Yes")
+        val = "TRUE";
+    else if (val == "No")
+        val = "FALSE";
+    else if (val == "-")
+        val = "";
+
+    if ((val == undefined) || (val == "") || (val == default_value))
         return "";
-    let prop = $(row).find(selector).attr("name");
-    console.log("VAL IS GONNA BE", val);
     if (val && (val == "-1" || val == "-"))
         return "";
     let path = $(row).data("element-name") + "." + prop;
@@ -435,7 +642,7 @@ function update_appearances()
 function counter_add()
 {
     let count = parseInt($("#world-counter-count").text());
-    if (count == 114)
+    if (count == MAX_COUNTERS)
         return false;
     let base = $("#weave-counter-table > .weave-string-wrapper").last().html();
     $("#weave-counter-table").append('<div class="weave-string-wrapper">' + base + '</div>');
@@ -446,7 +653,7 @@ function counter_add()
     $("#world-counter-count").text(count);
     set_table_height("counter");
 
-    if (count == 114)
+    if (count == MAX_COUNTERS)
         $("#button-counter-add").prop("disabled");
 }
 
@@ -475,7 +682,7 @@ function set_table_height(identifier)
     let counter_height = parseInt($("#weave-" + identifier + "-table .weave-string-wrapper").css("height").replace("px", ""));
 
     let cpc = Math.ceil(counters / 4);
-    console.log("COUNTERS", counters, "CPC", cpc);
+    //console.log("COUNTERS", counters, "CPC", cpc);
 
     $("#weave-" + identifier + "-table").css("height", ((counter_height + 2) * cpc) + "px");
 }
@@ -524,6 +731,18 @@ function update_sidebar_preview()
     }
 }
 
+function set_sidebar_icons()
+{
+    let defaults = [4, 5, 6, 7, 0, 8, 0] // Player, Am, To, Ge, Empty, Key, Empty
+    let widgets = $("select[name=select-element-icon]");
+    for (let idx = 0; idx < widgets.length; idx++)
+    {
+        //console.log(widgets[idx]);
+        $(widgets[idx]).val(defaults[idx]);
+    }
+}
+
+
 $(document).ready(function (){
     $("input[name=button-dump-config]").click(dump_config);
     $(".button-appearance").click(open_appearance_modal);
@@ -534,6 +753,9 @@ $(document).ready(function (){
     $(".nulldash").focus(nulldash_focus);
     $(".nulldash").blur(nulldash_blur);
     $("#sidebar-update-preview-button").click(update_sidebar_preview);
+
+    set_sidebar_icons();
+
     update_appearances();
 
     set_table_height("counter");
@@ -557,8 +779,9 @@ $(document).ready(function (){
     <a href="#keys">KEY BINDS</a>
     <a href="#sidebar">SIDEBAR</a>
     <a href="#palette">PALETTE</a>
+    <a href="#theme">THEME</a>
     <a href="#other">OTHER</a>
-    <a href="#other">SAVE</a>
+    <a href="#save">SAVE</a>
     </div>
     <div class="flex-container flex-wrap" style="justify-content:flex-start; gap:2px 15px;">
     {% for element_name, _ in weave_config.get_all_elements %}<div><a href="#{{element_name}}">{{element_name}}</a></div>
@@ -582,7 +805,7 @@ $(document).ready(function (){
 {% include 'museum_site/subtemplate/weave-config.html' %}
 
 <hr>
-<div id="workspace">
+<div id="save">
     <div id="weave-cfg-wrapper">
         <form id="weave-cfg-form">
         </form>

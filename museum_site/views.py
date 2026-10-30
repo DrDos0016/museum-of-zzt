@@ -20,7 +20,7 @@ from django.urls import reverse
 
 from museum_site.core.detail_identifiers import *
 from museum_site.core.misc import get_ascii_table_data, get_color_table_data, get_frontpage_events, get_patron_supporters, list_to_columns, Meta_Tag_Block
-from museum_site.core.weave_cfg import Weave_Config, weave_get_initial_config, ELEMENT_NAMES, COLORS
+from museum_site.core.weave_cfg import Weave_Config, weave_get_initial_config
 from museum_site.constants import ZGAMES_BASE_PATH
 from museum_site.forms.zfile_forms import View_Explicit_Content_Confirmation_Form
 from museum_site.forms.wozzt_forms import WoZZT_Roll_Form

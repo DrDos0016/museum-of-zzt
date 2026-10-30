@@ -1,11 +1,3 @@
-ELEMENT_NAMES = ["ammo", "bear", "blinkew", "blinkns", "blinkwall", "bluetext", "bomb", "boulder", "breakable", "bullet", "customtext", "cyantext", "darkness", "door", "duplicator", "edge", "empty", "energizer", "fake", "forest", "gem", "greentext", "head", "invisible", "key", "lion", "monitor", "normal", "passage", "player", "purpletext", "pusher", "redtext", "ricochet", "ruffian", "scroll", "segment", "shark", "sliderew", "sliderns", "slime", "solid", "spinninggun", "star", "tiger", "torch", "transporter", "water", "whitetext", "yellowtext", ]
-
-COLORS = ["black", "dkblue", "dkgreen", "dkcyan", "dkred", "dkpurple", "brown", "gray", "dkgray", "blue", "green", "cyan", "red", "purple", "yellow", "white"]
-
-ELEMENT_IDS = {
-"ammo": 5, "bear": 34, "blinkew": 33, "blinkns": 43, "blinkwall": 29, "bluetext": 47, "bomb": 13, "boulder": 24, "breakable": 23, "bullet": 18, "customtext": 0, "cyantext": 49, "darkness": 0, "door": 9, "duplicator": 12, "edge": 1, "empty": 0, "energizer": 14, "fake": 27, "forest": 20, "gem": 7, "greentext": 48, "head": 44, "invisible": 28, "key": 8, "lion": 41, "monitor": 3, "normal": 22, "passage": 11, "player": 4, "purpletext": 51, "pusher": 40, "redtext": 50, "ricochet": 32, "ruffian": 35, "scroll": 10, "segment": 45, "shark": 38, "sliderew": 26, "sliderns": 25, "slime": 37, "solid": 21, "spinninggun": 39, "star": 15, "tiger": 42, "torch": 6, "transporter": 30, "water": 19, "whitetext": 53, "yellowtext": 52
-}
-
 class Weave_Config():
     MAX_COUNTERS = 114
     MAX_COUNTER_LENGTH = 20
@@ -14,6 +6,14 @@ class Weave_Config():
     INITIAL_COUNTERS = 16
     INITIAL_FLAGS = 16
     MAX_KEYBINDS = 8
+
+    ELEMENT_IDS = {
+        "ammo": 5, "bear": 34, "blinkew": 33, "blinkns": 43, "blinkwall": 29, "bluetext": 47, "bomb": 13, "boulder": 24, "breakable": 23, "bullet": 18, "customtext": 9999, "cyantext": 49, "darkness": 9999, "door": 9, "duplicator": 12, "edge": 1, "empty": 0, "energizer": 14, "fake": 27, "forest": 20, "gem": 7, "greentext": 48, "head": 44, "invisible": 28, "key": 8, "lion": 41, "monitor": 3, "normal": 22, "passage": 11, "player": 4, "purpletext": 51, "pusher": 40, "redtext": 50, "ricochet": 32, "ruffian": 35, "scroll": 10, "segment": 45, "shark": 38, "sliderew": 26, "sliderns": 25, "slime": 37, "solid": 21, "spinninggun": 39, "star": 15, "tiger": 42, "torch": 6, "transporter": 30, "water": 19, "whitetext": 53, "yellowtext": 52
+    }
+
+    ELEMENT_NAMES = ["ammo", "bear", "blinkew", "blinkns", "blinkwall", "bluetext", "bomb", "boulder", "breakable", "bullet", "customtext", "cyantext", "darkness", "door", "duplicator", "edge", "empty", "energizer", "fake", "forest", "gem", "greentext", "head", "invisible", "key", "lion", "monitor", "normal", "passage", "player", "purpletext", "pusher", "redtext", "ricochet", "ruffian", "scroll", "segment", "shark", "sliderew", "sliderns", "slime", "solid", "spinninggun", "star", "tiger", "torch", "transporter", "water", "whitetext", "yellowtext", ]
+
+    COLORS = ["black", "dkblue", "dkgreen", "dkcyan", "dkred", "dkpurple", "brown", "gray", "dkgray", "blue", "green", "cyan", "red", "purple", "yellow", "white"]
 
     DEFAULT_MESSAGES = {
         "bomb": {"touch": "Bomb activated!"},
@@ -147,7 +147,7 @@ class Weave_Config():
 
     def __init__(self, config=None):
         self.elements = {}
-        self.counters = ["X", "Y", "Z",]
+        self.counters = []
         self.flags = []
         self.keybinds = []
         self.initialize_elements()
@@ -159,7 +159,7 @@ class Weave_Config():
 
     def initialize_elements(self):
         self.elements = {}
-        for name in ELEMENT_NAMES:
+        for name in Weave_Config.ELEMENT_NAMES:
             self.elements[name] = {
                 "fg": None, "bg": None, "char": None, "cycle": None, "canput": None, "pushable": None, "canshoot": None, "walkable": None, "seedark": None, "messages": {}, "sounds": {}
             }
@@ -170,7 +170,7 @@ class Weave_Config():
 
     def initialize_messages(self):
         print(self.elements)
-        for name in ELEMENT_NAMES:
+        for name in Weave_Config.ELEMENT_NAMES:
             print("ELEMENT", name)
             to_add = Weave_Config.DEFAULT_MESSAGES.get(name, {})
             for k, v in to_add.items():
@@ -179,7 +179,7 @@ class Weave_Config():
         return True
 
     def initialize_sounds(self):
-        for name in ELEMENT_NAMES:
+        for name in Weave_Config.ELEMENT_NAMES:
             to_add = Weave_Config.DEFAULT_SOUNDS.get(name, {})
             for k, v in to_add.items():
                 self.elements[name]["sounds"][k] = v
@@ -197,10 +197,10 @@ class Weave_Config():
 
     def initialize_keybinds(self):
         while len(self.keybinds) < Weave_Config.MAX_KEYBINDS:
-            self.keybinds.append({"key": "", "text": "", "label": "", "row": 0 })
+            self.keybinds.append({"key": "", "text": "", "label": "", "row": 0})
 
     def get_all_elements(self):
-        for name in ELEMENT_NAMES:
+        for name in Weave_Config.ELEMENT_NAMES:
             yield (name, self.elements[name])
 
 
@@ -229,6 +229,7 @@ class Weave_Setting():
 
         return output
 
+
 def weave_process_setting(name, path, raw_value):
     #print("PROCESSING", name, path)
     if raw_value is not None:
@@ -237,8 +238,10 @@ def weave_process_setting(name, path, raw_value):
     w_setting = Weave_Setting(element=name, path=path, value=weave_process_value(raw_value), kind=weave_get_kind(path), default=weave_get_default(path))
     return w_setting
 
+
 def weave_process_value(raw_value):
     return raw_value
+
 
 def weave_get_kind(path):
     if path.startswith("msg") or path.endswith("msg") or path.endswith("label") or path in ["object.name", "scroll.name", "titleprompt", "sound.label.on", "sound.label.off", "health", "ammo", "torches", "gems", "score", "keys", "time"]:
@@ -262,8 +265,10 @@ def weave_get_kind(path):
     if path.endswith("sidebar.row"):
         return "W_SIDEBAR_ROW"
 
+
 def weave_get_default(path):
     return "DEFAULT: " + path
+
 
 def weave_get_initial_config():
     print("This is called right")
