@@ -517,7 +517,7 @@ def mirror(request, key):
             if request.POST.get("collection") != "test_collection":
                     zfile.save()
 
-        context["output_html"] += "</textarea>\n<a href='{}' target='_blank'>IA URL</a>".format("https://archive.org/details", request.POST.get("url"))
+        context["output_html"] += "</textarea>\n<a href='{}' target='_blank'>IA URL</a>".format("https://archive.org/details/" + request.POST.get("url", ""))
 
     context["form"] = form
     context["file"] = zfile
