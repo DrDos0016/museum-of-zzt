@@ -47,6 +47,8 @@ class Scroll(BaseModel):
         return "Scroll #{} ID:{}".format(self.pk, self.id)
 
     def get_absolute_url(self):
+        if self.source.startswith("https://") or self.source.startswith("http://"):
+            return self.source
         return reverse("scroll_view", kwargs={"pk":self.pk, "slug":slugify(self.title)})
 
     def preview_url(self):
@@ -124,6 +126,8 @@ class Scroll(BaseModel):
     def get_field_zfile(self, view="list"):
         if self.zfile:
             return {"label": "", "value": "<a href='{}'>{}</a>".format(self.zfile.get_absolute_url(), self.zfile.title), "safe": True}
+        if self.source.startswith("http"):
+            return {"label": "", "value": "<a href='{}' target='_blank'><i>Non-Museum Hosted</i></a>".format(self.get_absolute_url()), "safe": True}
         return {"label": "", "value": "<i>Unknown</i>", "safe": True}
 
     def get_field_source(self, view="list"):
