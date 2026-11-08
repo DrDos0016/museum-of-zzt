@@ -13,6 +13,11 @@
     background-color:var(--notice-bg);
 }
 
+#weave-element-table td
+{
+    vertical-align:top;
+}
+
 #weave-element-table label
 {
     flex:1 0 30%;
@@ -35,6 +40,11 @@
   max-width: 24px;
   max-height: 24px;
   cursor: pointer;
+}
+
+.weave-appearance input
+{
+    width: 8ch;
 }
 
 .weave-config-element-nav {
@@ -126,6 +136,8 @@ input[name=keybind-row] { width:6ch; margin:auto; }
 
 {% block scripts %}
 <script>
+var ASCII = "\u0000☺☻♥♦♣♠•◘○◙♂♀♪♫☼►◄↕‼¶§▬↨↑↓→←∟↔▲▼ !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~⌂ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u00A0";
+
 STANDARD_PROPERTIES = {"test": 13};
 
 var PROPERTIES = {
@@ -173,6 +185,7 @@ function handle_uploaded_file(file, ext)
         handler.scores = [];
         handler.bytes = array;
         handler.parse_bytes();
+        console.log(handler);
         $("input[name=filename]").val(working_filename)
         parse_uploaded_config(handler.encoded_text);
     }
@@ -181,8 +194,6 @@ function handle_uploaded_file(file, ext)
 
 function parse_uploaded_config(encoded_text)
 {
-    //text_to_interface(encoded_text);
-
     let lines = encoded_text.split("\n");
     for (let idx=0; idx < lines.length; idx++)
     {
@@ -196,10 +207,32 @@ function parse_uploaded_config(encoded_text)
         //console.log("KEY", config_key, "RAWVAL", config_raw_value);
 
         let value = config_raw_value;
+
+        // Strip Quotes
         if (config_raw_value.startsWith('"') && config_raw_value.endsWith('"'))
             value = config_raw_value.slice(1, -1);
         else if (config_raw_value.startsWith("'") && config_raw_value.endsWith("'"))
             value = config_raw_value.slice(1, -1);
+
+        // Normalize True/true/TRUE
+        if (config_raw_value.toUpperCase() == "TRUE" || config_raw_value.toUpperCase() == "FALSE")
+            value = value.toUpperCase()
+
+        // Redirect special config-keys...
+        // Only escape the *. The dots are escaped in set_config_setting
+        let replacements = {
+            "dupeblocked.snd": "duplicator.snd.\\*blocked",
+            "playerhurt.snd": "player.snd.\\*hurt",
+            "playershoot.snd": "player.snd.\\*shoot",
+            "playerhurt.msg": "player.msg.\\*hurt",
+            "outofammo.msg": "ammo.msg.\\*outof",
+            "outoftorches.msg": "torch.msg.\\*outof",
+            "notdark.msg": "torch.msg.\\*notdark",
+            "objectshoot.snd": "object.snd.\\*shoot",
+        }
+        if (replacements[config_key])
+            config_key = replacements[config_key];
+
 
         set_config_setting(config_key, value);
     }
@@ -221,9 +254,27 @@ function set_config_setting(config_key, value)
         set_world_flag(value);
         return true;
     }
+    if (config_key == "tiger.p2" || config_key == "spinninggun.p2")
+    {
+        let element = config_key.split(".")[0];
+        let projectile = 0; // Bullets
+        if (value >= 128)
+        {
+            value -= 128;
+            projectile = 128; // Stars
+        }
+        $("input[name=" + element + "\\.rate").val(value);
+        $("select[name=" + element + "\\.projectile").val(projectile);
+        return true;
+    }
+
+    if (config_key.endsWith("."))
+        config_key = config_key
+
+    let widget_name = config_key.replaceAll(".", "\\.");
     // Default
-    $("input[name=" + config_key.replaceAll(".", "\\.") + "]").val(value);
-    $("select[name=" + config_key.replaceAll(".", "\\.") + "]").val(value);
+    $("input[name=" + widget_name  + "]").val(value);
+    $("select[name=" + widget_name + "]").val(value);
 }
 
 function set_world_counter(value)
@@ -239,7 +290,6 @@ function set_world_counter(value)
 
 function set_world_flag(value)
 {
-    console.log("FLAG TIME", value);
     LOADING_DATA.update_heights = false;
     if (LOADING_DATA.imported_flags >= parseInt($("#world-flag-count").text()))
         flag_add();
@@ -247,80 +297,6 @@ function set_world_flag(value)
     $($("input[name=world\\.flag]")[LOADING_DATA.imported_flags]).val(value);
     LOADING_DATA.imported_flags++;
     LOADING_DATA.update_heights = true;
-}
-
-
-function text_to_interface(text)
-{
-    // TODO: UNUSED?
-    let lines = text.split("\n");
-    for (let idx=0; idx < lines.length; idx++)
-    {
-        let line = lines[idx];
-
-        if (line == "")
-            continue;
-
-        // For now, we discard comments
-        if (line.startsWith("#"))
-            continue;
-
-
-        let foo = line.indexOf("=")
-        if (foo == -1)
-        {
-            console.log("INVALID LINE?", line);
-            break;
-        }
-
-        let scope = line.slice(0, foo).trim();
-        let value = line.slice(foo + 2).trim();
-
-        // Convert scope to config key
-        let breadcrumbs = [];
-        let components = scope.split(".");
-        for (let idx in components)
-        {
-            let piece = components[idx];
-            if (breadcrumbs.length == 0)
-                w_cfg[piece] = {}
-            if (breadcrumbs.length == 1)
-                w_cfg[breadcrumbs[0]][piece] = {}
-
-            breadcrumbs.push(piece)
-        }
-
-        // Set value -- TODO: Requires additional processing in some situations
-        if (breadcrumbs.length == 1)
-            w_cfg[breadcrumbs[0]] = value;
-        else if (breadcrumbs.length == 2)
-            w_cfg[breadcrumbs[0]][breadcrumbs[1]] = value;
-        else if (breadcrumbs.length == 3)
-            w_cfg[breadcrumbs[0]][breadcrumbs[1]][breadcrumbs[2]] = value;
-    }
-    //console.log("WCFG", w_cfg);
-}
-
-function w_cfg_to_list()
-{
-    let output = "";
-
-    for (key in w_cfg)
-    {
-        let depth = 0;
-        console.log(w_cfg[key]);
-        output += "<li>" + key;
-
-        if (typeof w_cfg[key] === 'object' && w_cfg[key] !== null)
-        {
-            output += "\n<ul><li>" + w_cfg[key] + "</li></ul>";
-            depth++;
-        }
-
-        output += "\n</li>\n";
-    }
-
-    $("#weave-cfg-list").html(output);
 }
 
 function download_score_table()
@@ -362,24 +338,6 @@ function download_score_table()
     dl_link.click();
 }
 
-function load_form()
-{
-    let output = "";
-
-
-    for (p in PROPERTIES)
-    {
-        let row = "<b>" + p + "</b>";
-        for (a in PROPERTIES[p])
-        {
-            let attr = PROPERTIES[p][a];
-            row += "<label>" + attr + "<input value='" + w_cfg[p][attr] + "'" + "</label>";
-        }
-        output += "<div>" + row + "</div>\n";
-    }
-
-    $("#weave-cfg-form").html(output);
-}
 
 function write_section_elements()
 {
@@ -391,27 +349,80 @@ function write_section_elements()
 
         let val;
         output += "## " + name + "\n";
-        output += make_config_line(row, "input[name=cycle]");
-        output += make_config_line(row, "select[name=canshoot]");
-        output += make_config_line(row, "select[name=canput]");
-        output += make_config_line(row, "select[name=walkable]");
-        output += make_config_line(row, "select[name=pushable]");
-        output += make_config_line(row, "select[name=seedark]");
+        output += make_config_line_element(row, "input[name=" + name + "\\.fg]", true);
+        output += make_config_line_element(row, "input[name=" + name + "\\.bg]", true);
+        output += make_config_line_element(row, "input[name=" + name + "\\.char]");
+        output += make_config_line_element(row, "input[name=" + name + "\\.cycle]");
+        output += make_config_line_element(row, "select[name=" + name + "\\.canshoot]");
+        output += make_config_line_element(row, "select[name=" + name + "\\.canput]");
+        output += make_config_line_element(row, "select[name=" + name + "\\.walkable]");
+        output += make_config_line_element(row, "select[name=" + name + "\\.pushable]");
+        output += make_config_line_element(row, "select[name=" + name + "\\.seedark]");
 
-        output += make_config_line(row, "input[name=p1]");
-        output += make_config_line(row, "input[name=p2]");
-        output += make_config_line(row, "input[name=p3]");
+        output += make_config_line_element(row, "input[name=" + name + "\\.p1]");
+        output += make_config_line_element(row, "input[name=" + name + "\\.p2]");
+        output += make_config_line_element(row, "input[name=" + name + "\\.p3]");
+        output += make_config_line_element(row, "input[name=" + name + "\\.scorevalue]");
 
-        let message_keys = ["touch", "touch1", "touch2", "fail1", "fail2"];
+        // Empty-string key for foo.msg and foo.snd
+        let message_keys = ["", "\\.touch", "\\.touch1", "\\.touch2", "\\.fail1", "\\.fail2"];
         for (let i = 0; i < message_keys.length; i++)
         {
-            output += make_config_line(row, "input[name=msg\\." + message_keys[i] + "]", true);
+            output += make_config_line_element(row, "input[name=" + name + "\\.msg" + message_keys[i] + "]", true);
         }
 
-        let sound_keys = ["touch", "tick", "tock", "explode", "fail", "start", "song", "end"];
+        let sound_keys = ["", "\\.touch", "\\.tick", "\\.tock", "\\.explode", "\\.fail", "\\.start", "\\.song", "\\.end"];
         for (let i = 0; i < sound_keys.length; i++)
         {
-            output += make_config_line(row, "input[name=snd\\." + sound_keys[i] + "]", true);
+            output += make_config_line_element(row, "input[name=" + name + "\\.snd" + sound_keys[i] + "]", true);
+        }
+
+        // Veryspecial elements
+        if (name == "duplicator")
+        {
+            let snd = $("input[name=duplicator\\.snd\\.\\*blocked]").val()
+            if (snd != "-")
+                output += 'dupeblocked.snd = "' + snd + '"\n';
+        }
+        else if (name == "player")
+        {
+            let snd = $("input[name=player\\.snd\\.\\*hurt]").val()
+            if (snd != "-")
+                output += 'playerhurt.snd = "' + snd + '"\n';
+            snd = $("input[name=player\\.snd\\.\\*shoot]").val()
+            if (snd != "-")
+                output += 'playershoot.snd = "' + snd + '"\n';
+
+            let msg = $("input[name=player\\.msg\\.\\*hurt]").val()
+            if (msg != "-")
+                output += 'playerhurt.msg = "' + msg + '"\n';
+        }
+        else if (name == "ammo")
+        {
+            let msg = $("input[name=ammo\\.msg\\.\\*outof]").val()
+            if (msg != "-")
+                output += 'outofammo.msg = "' + msg + '"\n';
+        }
+        else if (name == "torch")
+        {
+            let msg = $("input[name=torch\\.msg\\.\\*outof]").val()
+            if (msg != "-")
+                output += 'outoftorches.msg = "' + msg + '"\n';
+            msg = $("input[name=torch\\.msg\\.\\*notdark]").val()
+            if (msg != "-")
+                output += 'notdark.msg = "' + msg + '"\n';
+        }
+        else if (name == "object")
+        {
+            let snd = $("input[name=object\\.snd\\.\\*shoot]").val()
+            if (snd != "-")
+                output += 'objectshoot.snd = "' + snd + '"\n';
+        }
+        else if (name == "tiger" || name == "spinninggun")
+        {
+            let rate = parseInt($("input[name=" + name + "\\.rate]").val());
+            rate += parseInt($("select[name=" + name + "\\.projectile]").val());
+            output += name + '.p2 = ' + rate + '\n';
         }
     }
     return output;
@@ -424,9 +435,9 @@ function write_section_counters_and_flags(section_name)
     let output = "";
     let used = 0;
 
-    for (let idx = 0; idx < $("#weave-" + section_name + "-table input[name=" + section_name + "]").length; idx++)
+    for (let idx = 0; idx < $("#weave-" + section_name + "-table input[name=world\\." + section_name + "]").length; idx++)
     {
-        let v = $($("#weave-" + section_name + "-table input[name=" + section_name + "]")[idx]).val();
+        let v = $($("#weave-" + section_name + "-table input[name=world\\." + section_name + "]")[idx]).val();
         if (v)
         {
             output += 'world.' + section_name + ' = "' + v + '"\n';
@@ -437,10 +448,24 @@ function write_section_counters_and_flags(section_name)
     return section_header + output;
 }
 
-function write_section_key_binds()
+function write_section_key_binds_standard()
+{
+    let output = "# KEY BINDS\n";
+    output += "## Standard Key Binds\n";
+    for (let idx = 0; idx < $("#weave-keybind-standard-table input").length; idx++)
+    {
+        let target = $("#weave-keybind-standard-table input")[idx];
+        let name = $(target).attr("name");
+        let value = $(target).val()
+        output += name + ' = "' + value + '"\n';
+    }
+    return output;
+}
+
+function write_section_key_binds_custom()
 {
     // Key Binds
-    let output = "# KEY BINDS\n";
+    let output = "## Custom Key Binds\n";
     let binds = [];
     let bind = {};
     for (let idx = 0; idx < $("#weave-keybind-table input").length; idx++)
@@ -522,7 +547,6 @@ function write_section_sidebar_custom()
         row += 1;
         let counter = $(query[i]).val();
         let icon = $(query[i + 1]).val();
-        console.log("ROW", row, "COUNTER", counter, "ICON", icon);
         entries.push({"row": row, "counter": counter, "icon": icon});
     }
 
@@ -535,6 +559,44 @@ function write_section_sidebar_custom()
     return output;
 }
 
+function write_section_palette()
+{
+    let output = "## PALETTE\n";
+    let palette_entries = $("#cfg-palette").find("input");
+    console.log("PAL", palette_entries);
+    for (let i = 0; i < palette_entries.length; i++)
+    {
+        let val = $(palette_entries[i]).val();
+        if (val)
+            output += $(palette_entries[i]).attr("name") + " = " + val + "\n";
+    }
+    return output;
+}
+
+function write_section_theme()
+{
+    let output = "## THEME - UNHANDLED\n";
+    return output;
+}
+
+function write_section_other()
+{
+    let output = "## OTHER\n";
+    let other_entries = $("#cfg-other").find("input", "select");
+    for (let i = 0; i < other_entries.length; i++)
+    {
+        let val = $(other_entries[i]).val();
+        if (val)
+        {
+            if ($(other_entries[i]).data("quoted"))
+                val = '"' + val + '"';
+            output += $(other_entries[i]).attr("name") + " = " + val + "\n";
+        }
+    }
+    return output;
+}
+
+
 function dump_config()
 {
     console.log("Dumping config");
@@ -543,46 +605,48 @@ function dump_config()
     output_config += write_section_elements();
     output_config += write_section_counters_and_flags("counter");
     output_config += write_section_counters_and_flags("flag");
-    output_config += write_section_key_binds();
+    output_config += write_section_key_binds_standard();
+    output_config += write_section_key_binds_custom();
     output_config += write_section_sidebar_standard();
     output_config += write_section_sidebar_custom();
+    output_config += write_section_palette();
+    output_config += write_section_theme();
+    output_config += write_section_other();
     $("#weave-cfg-raw").val(output_config);
 }
 
-function make_config_line(row, selector, quoted)
+function make_config_line_element(row, selector, quoted)
 {
     let target = $(row).find(selector);
     let prop =$(target).attr("name");
-    let default_value = $(target).attr("placeholder");
+    //let default_value = $(target).attr("placeholder");
     let val = $(target).val();
 
     if (val == "Yes")
         val = "TRUE";
     else if (val == "No")
         val = "FALSE";
-    else if (val == "-")
-        val = "";
 
-    if ((val == undefined) || (val == "") || (val == default_value))
+    if (val == undefined)
         return "";
     if (val && (val == "-1" || val == "-"))
         return "";
-    let path = $(row).data("element-name") + "." + prop;
+    //let path = $(row).data("element-name") + "." + prop;
 
     if (quoted)
         val = '"' + val + '"';
 
-    let output = path + " = " + val + "\n";
+    let output = prop + " = " + val + "\n";
     return output;
 }
 
 function get_config_header()
 {
     let now = new Date();
-    let out = "# Foobar.CFG\n";
+    let filename = $("#filename").val() || "UNTITLED.CFG";
+    let out = "# " + filename + "\n";
     out += "# Generated at [" + now.toUTCString() + "]\n";
     out += "# Created with the Museum of ZZT Weave CFG Editor v0\n";
-    out += "# Designed for Weave version\n";
     out += "########################################\n";
     return out;
 }
@@ -687,18 +751,6 @@ function set_table_height(identifier)
     $("#weave-" + identifier + "-table").css("height", ((counter_height + 2) * cpc) + "px");
 }
 
-function nulldash_focus()
-{
-    if ($(this).val() == "-")
-        $(this).val("");
-}
-
-function nulldash_blur()
-{
-    if ($(this).val() == "")
-        $(this).val("-");
-}
-
 function update_sidebar_preview()
 {
     let sidebar_rows = []
@@ -744,14 +796,13 @@ function set_sidebar_icons()
 
 
 $(document).ready(function (){
-    $("input[name=button-dump-config]").click(dump_config);
+    $("#dbg-remove-comments").click(debug_remove_comments);
+    $("input[name=button-show-config]").click(dump_config);
     $(".button-appearance").click(open_appearance_modal);
     $(".appearance-modal-close").click(close_appearance_modal);
     $(".appearance-modal-apply").click(apply_appearance_modal);
     $("input[name=button-counter-add]").click(counter_add)
     $("input[name=button-flag-add]").click(flag_add)
-    $(".nulldash").focus(nulldash_focus);
-    $(".nulldash").blur(nulldash_blur);
     $("#sidebar-update-preview-button").click(update_sidebar_preview);
 
     set_sidebar_icons();
@@ -761,6 +812,20 @@ $(document).ready(function (){
     set_table_height("counter");
     set_table_height("flag");
 });
+
+function debug_remove_comments()
+{
+    let commented = $("#weave-cfg-raw").val();
+    let pieces = commented.split("\n");
+    let uncommented = "";
+    for (let i = 0; i < pieces.length; i++)
+    {
+        if (pieces[i].startsWith("#"))
+            continue;
+        uncommented += pieces[i] + "\n";
+    }
+    $("#weave-cfg-raw").val(uncommented);
+}
 </script>
 <script src="{% static 'js/file-viewer/weave-cfg-editor.js' %}?{{BOOT_TS}}" type="module"></script>
 <script src="{% static 'js/museum-forms.js' %}?{{BOOT_TS}}"></script>
@@ -813,8 +878,9 @@ $(document).ready(function (){
         <ul id="weave-cfg-list"></ul>
     </div>
     <form id="high-score-editor-controls">
-    <input type="button" value="Dump Config" name="button-dump-config">
-    <label for="filename">Filename: <input id="filename" name='filename' value='BLANK.HI' maxlength='12'> <input type="button" value="Download High Score File" name="button-high-score-download"></label>
+    <label for="filename">Filename: <input id="filename" name='filename' value='UNTITLED.CFG' maxlength='12'> <input type="button" value="Download Config" name="button-config-download"></label>
+    <input type="button" value="Show Config" name="button-show-config">
+    <input type="button" value="DEBUG REMOVE COMMENTED LINES FROM CONFIG" id="dbg-remove-comments">
     </form>
 </div>
 
