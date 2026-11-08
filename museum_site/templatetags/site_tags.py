@@ -450,7 +450,7 @@ class Spoiler(template.Node):
 def zfile_citation(zfile, **kwargs):
     """ Returns a string of standard information used in publication packs """
     if not zfile.pk:
-        return "“” by X ()"
+        return "\"\" by X ()"
     else:
         authors_list = zfile.related_list("authors")
 
@@ -460,7 +460,7 @@ def zfile_citation(zfile, **kwargs):
     else:
         authors_string = ", ".join(authors_list)
 
-    title = '“{}”'.format(zfile.title)
+    title = '"{}"'.format(zfile.title)
     author = "by {}".format(authors_string) if authors_list != ["Unknown"] else ""
     year = "({})".format(zfile.release_year()) if (zfile.release_date or zfile.year) else ""
     return mark_safe(" ".join([title, author, year]))
