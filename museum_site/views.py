@@ -17,6 +17,7 @@ from django.views.generic import TemplateView
 from django.views.generic import DetailView
 from django.views.generic.base import TemplateView
 from django.urls import reverse
+from django.utils.safestring import mark_safe
 
 from museum_site.core.detail_identifiers import *
 from museum_site.core.misc import get_ascii_table_data, get_color_table_data, get_frontpage_events, get_patron_supporters, list_to_columns, Meta_Tag_Block
@@ -423,9 +424,35 @@ class Weave_CFG_Editor_View(Museum_Base_Template_View):
         weave_config = Weave_Config()
         context["weave_config"] = weave_config
 
+        # For selects
+        select_color_options = (
+            ("black", "Black"),
+            ("darkblue", "DkBlue"),
+            ("darkgreen", "DkGreen"),
+            ("darkcyan", "DkCyan"),
+            ("darkred", "DkRed"),
+            ("darkpurple", "DkPurple"),
+            ("darkyellow", "Brown"),
+            ("gray", "Gray"),
+            ("darkgray", "DkGray"),
+            ("blue", "Blue"),
+            ("green", "Green"),
+            ("cyan", "Cyan"),
+            ("red", "Red"),
+            ("purple", "Purple"),
+            ("yellow", "Yellow"),
+            ("white", "White"),
+        )
+        context["select_color_options"] = ""
+        for v, k in select_color_options:
+            context["select_color_options"] += '\t<option value="{}">{}</option>\n'.format(v, k)
+        context["select_color_options"] = mark_safe(context["select_color_options"])
+
+        context["select_ynb"] = mark_safe('\t<option value="-">-</option>\n\t<option value="TRUE">Yes</option>\n\t<option value="FALSE">No</option>\n')
+
         # For appearance widget
         context["scale"] = 2
-        context["range"] = range(0,256)
+        context["range"] = range(0, 256)
         context["orientation"] = "horiz"
 
         context["choices"] = (
@@ -451,4 +478,20 @@ class Weave_CFG_Editor_View(Museum_Base_Template_View):
         context["appearance_widget"] = {"value": "15", "name": "character", }  # These are pretty rigid values
         context["fg_widget"] = {"value": "white", "name": "foreground", }  # These are pretty rigid values
         context["bg_widget"] = {"value": "black", "name": "background", }  # These are pretty rigid values
+
+        # Palette
+        colors = ["black", "dkblue", "dkgreen", "dkcyan", "dkred", "dkpurple", "brown", "gray", "dkgray", "blue", "green", "cyan", "red", "purple", "yellow", "white"]
+        sequence_palette = []
+        for c in colors:
+            sequence_palette.append({"label": c.replace("dk", "Dark ").title(), "name": c, "value": "-"})
+        context["sequence_palette"] = sequence_palette
+
+        #<tr><th>6</th><th>Time</th><td><input name="counter.time" value="   Time:" placeholder="   Time:" maxlength="8"></td></tr>
+        names = ["Time", "Health", "Ammo" , "Torches", "Gems", "Score", "Keys"]
+        row = 6
+        sequence_sidebar_counters = []
+        for n in names:
+            sequence_sidebar_counters.append({"row": row, "counter": n, "text": "-"})
+            row += 1
+        context["sequence_sidebar_counters"] = sequence_sidebar_counters
         return context
