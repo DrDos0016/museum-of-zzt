@@ -11,70 +11,81 @@ class Weave_Config():
         "ammo": 5, "bear": 34, "blinkew": 33, "blinkns": 43, "blinkwall": 29, "bluetext": 47, "bomb": 13, "boulder": 24, "breakable": 23, "bullet": 18, "customtext": 9999, "cyantext": 49, "darkness": 9999, "door": 9, "duplicator": 12, "edge": 1, "empty": 0, "energizer": 14, "fake": 27, "forest": 20, "gem": 7, "greentext": 48, "head": 44, "invisible": 28, "key": 8, "lion": 41, "monitor": 3, "normal": 22, "passage": 11, "player": 4, "purpletext": 51, "pusher": 40, "redtext": 50, "ricochet": 32, "ruffian": 35, "scroll": 10, "segment": 45, "shark": 38, "sliderew": 26, "sliderns": 25, "slime": 37, "solid": 21, "spinninggun": 39, "star": 15, "tiger": 42, "torch": 6, "transporter": 30, "water": 19, "whitetext": 53, "yellowtext": 52
     }
 
-    ELEMENT_NAMES = ["ammo", "bear", "blinkew", "blinkns", "blinkwall", "bluetext", "bomb", "boulder", "breakable", "bullet", "customtext", "cyantext", "darkness", "door", "duplicator", "edge", "empty", "energizer", "fake", "forest", "gem", "greentext", "head", "invisible", "key", "lion", "monitor", "normal", "passage", "player", "purpletext", "pusher", "redtext", "ricochet", "ruffian", "scroll", "segment", "shark", "sliderew", "sliderns", "slime", "solid", "spinninggun", "star", "tiger", "torch", "transporter", "water", "whitetext", "yellowtext", ]
+    ELEMENT_NAMES = ["ammo", "bear", "blinkew", "blinkns", "blinkwall", "bluetext", "bomb", "boulder", "breakable", "bullet", "customtext", "cyantext", "darkness", "door", "duplicator", "edge", "empty", "energizer", "fake", "forest", "gem", "greentext", "head", "invisible", "key", "lion", "monitor", "normal", "object", "passage", "player", "purpletext", "pusher", "redtext", "ricochet", "ruffian", "scroll", "segment", "shark", "sliderew", "sliderns", "slime", "solid", "spinninggun", "star", "tiger", "torch", "transporter", "water", "whitetext", "yellowtext", ]
 
     COLORS = ["black", "dkblue", "dkgreen", "dkcyan", "dkred", "dkpurple", "brown", "gray", "dkgray", "blue", "green", "cyan", "red", "purple", "yellow", "white"]
 
+    # Root level Messages/Sounds should use empty string as a key
     DEFAULT_MESSAGES = {
         "bomb": {"touch": "Bomb activated!"},
         "energizer": {"touch": "Energizer - You are invincible"},
         "key": {"touch1": "You now have the ", "touch2": " key.", "fail1": "You already have a ", "fail2": " key!"},
         "door": {"touch1": "The ", "touch2": " door is now open.", "fail1": "The ", "fail2": " door is locked!"},
-        "ammo": {"touch": "Ammunition - 5 shots per container."},
+        "ammo": {"touch": "Ammunition - 5 shots per container.", "*outof": "You don't have any ammo!"},
         "gem": {"touch": "Gems give you Health!"},
-        "torch": {"touch": "Torch - used for lighting in the underground."},
+        "torch": {"touch": "Torch - used for lighting in the underground.", "*outof": "You don't have any torches!", "*notdark": "Don't need torch - room is not dark!"},
         "invisible": {"touch": "You are blocked by an invisible wall."},
         "forest": {"touch": "A path is cleared through the forest."},
         "fake": {"touch": "A fake wall - secret passage!"},
         "water": {"touch": "Your way is blocked by water."},
         "gameover": {"touch": " Game over  -  Press ESCAPE"},
+        "player": {"*hurt": "Ouch!"},
     }
 
     DEFAULT_SOUNDS = {
-        "bomb": {"touch": "tcf+cf+c", "tick": "t5", "tock": "t8", "explode": "t+++c-c-c-c-c-c"},
-        "energizer": {"start": "s.-cd#e", "song": "s.-f+f-fd#c+c-d#e", "end": "s.-c-a#gf#fd#c"},
-        "key": {"touch": "t+cegcegceg+sc", "fail": "sc-c"},
-        "door": {"touch": "tcgbcgb+ic", "fail": "t--gc"},
         "ammo": {"touch": "tcc#d"},
-        "gems": {"touch": "t+c-gec"},
-        "torch": {"touch": "tcase", "end": "tc-c-c"},
-        "invisible": {"touch": "t--dc"},
+        "bomb": {"touch": "tcf+cf+c", "tick": "t5", "tock": "t8", "explode": "t+++c-c-c-c-c-c"},
+        "breakable": {"": "t-c"},
+        "door": {"touch": "tcgbcgb+ic", "fail": "t--gc"},
+        "duplicator": {"": "scdefg", "*blocked": "t--g#f#"},
+        "energizer": {"start": "s.-cd#e", "song": "s.-f+f-fd#c+c-d#e", "end": "s.-c-a#gf#fd#c"},
         "forest": {"touch": "ta"},
-        "water": {"touch": "t+c+c"},
         "gameover": {"touch": "s.-cd#g+c-ga#+dgfg#+cf---w3c"},
+        "gem": {"touch": "t+c-gec"},
+        "invisible": {"touch": "t--dc"},
+        "key": {"touch": "t+cegcegceg+sc", "fail": "sc-c"},
+        "object": {"*shoot": "tc-f#"},
+        "passage": {"": "tcegc#fg#df#ad#ga#eg#+c"},
+        "player": {"*hurt": "t--c+c---c+d#", "*shoot": "t+c-c-c"},
+        "ricochet": {"": "t9"},
+        "scroll": {"": "tc-c+d-d+e-e+f-f+g-g"},
+        "torch": {"touch": "tcase", "end": "tc-c-c"},
+        "transporter": {"": "tc+d-e+f#-g#+a#c+d"},
+        "water": {"touch": "t+c+c"},
     }
+
 
     ELEMENT_SPECIFIC_PROPERTIES = {
         "ammo": [
             {"cfg_prop": "p1", "text": "Ammo given"},
-            {"cfg_prop": "p3", "text": "Element Below"},
+            {"cfg_prop": "p3", "text": "Element Below", "options": [(v, k.title()) for k,v in ELEMENT_IDS.items()]},
         ],
         "torch": [
             {"cfg_prop": "p1", "text": "Torches Given"},
             {"cfg_prop": "p2", "text": "Wick Given"},
-            {"cfg_prop": "p3", "text": "Element Below"},
+            {"cfg_prop": "p3", "text": "Element Below", "options": [(v, k.title()) for k,v in ELEMENT_IDS.items()]},
         ],
         "gem": [
             {"cfg_prop": "p1", "text": "Gems Given"},
             {"cfg_prop": "p2", "text": "Health Given"},
             {"cfg_prop": "scorevalue", "text": "Score Value"},
-            {"cfg_prop": "p3", "text": "Element Below"},
+            {"cfg_prop": "p3", "text": "Element Below", "options": [(v, k.title()) for k,v in ELEMENT_IDS.items()]},
         ],
         "key": [
             {"cfg_prop": "p1", "text": "Max Held (Per Color)"},
             {"cfg_prop": "p2", "text": "Character Shift"},
-            {"cfg_prop": "p3", "text": "Element Below"},
+            {"cfg_prop": "p3", "text": "Element Below", "options": [(v, k.title()) for k,v in ELEMENT_IDS.items()]},
         ],
         "door": [
             {"cfg_prop": "p2", "text": "Character Shift"},
-            {"cfg_prop": "p3", "text": "Element Below"},
+            {"cfg_prop": "p3", "text": "Element Below", "options": [(v, k.title()) for k,v in ELEMENT_IDS.items()]},
         ],
         "passage": [
             {"cfg_prop": "p3", "text": "Default Destination"},
         ],
         "energizer": [
             {"cfg_prop": "p1", "text": "Energized Given"},
-            {"cfg_prop": "p3", "text": "Element Below"},
+            {"cfg_prop": "p3", "text": "Element Below", "options": [(v, k.title()) for k,v in ELEMENT_IDS.items()]},
         ],
         "star": [
             {"cfg_prop": "p1", "text": "!!Limited/Eternal"},
@@ -86,10 +97,10 @@ class Weave_Config():
             {"cfg_prop": "p3", "text": "Objects Fire Enemy/Player"},
         ],
         "forest": [
-            {"cfg_prop": "p3", "text": "Element Below"},
+            {"cfg_prop": "p3", "text": "Element Below", "options": [(v, k.title()) for k,v in ELEMENT_IDS.items()]},
         ],
         "invisible": [
-            {"cfg_prop": "p1", "text": "Becomes Element"},
+            {"cfg_prop": "p1", "text": "Becomes Element", "options": [(v, k.title()) for k,v in ELEMENT_IDS.items()]},
         ],
         "bear": [
             {"cfg_prop": "p1", "text": "Sensitivity"},
@@ -109,7 +120,7 @@ class Weave_Config():
         "spinninggun": [
             {"cfg_prop": "p1", "text": "Intelligence"},
             {"cfg_prop": "rate", "text": "Firing Rate"},
-            {"cfg_prop": "projectile", "text": "Projectile"},
+            {"cfg_prop": "projectile", "text": "Projectile", "select_name": "projectile", "options":[(0, "Bullets"), (128, "Stars")]},
         ],
         "lion": [
             {"cfg_prop": "scorevalue", "text": "Score Value"},
@@ -119,7 +130,7 @@ class Weave_Config():
             {"cfg_prop": "scorevalue", "text": "Score Value"},
             {"cfg_prop": "p1", "text": "Intelligence"},
             {"cfg_prop": "rate", "text": "Firing Rate"},
-            {"cfg_prop": "projectile", "text": "Projectile"},
+            {"cfg_prop": "projectile", "text": "Projectile", "select_name": "projectile", "options":[(0, "Bullets"), (128, "Stars")]},
         ],
         "head": [
             {"cfg_prop": "scorevalue", "text": "Score Value"},
@@ -131,7 +142,7 @@ class Weave_Config():
         ],
         "empty": [
             {"cfg_prop": "p1", "text": ""},
-            {"cfg_prop": "p3", "text": "Element Below"},
+            {"cfg_prop": "p3", "text": "Element Below", "options": [(v, k.title()) for k,v in ELEMENT_IDS.items()]},
         ],
         "duplicator": [
             {"cfg_prop": "p1", "text": "Speed"},
@@ -139,10 +150,9 @@ class Weave_Config():
         ],
         "": [
             {"cfg_prop": "p1", "text": ""},
-            {"cfg_prop": "p3", "text": "Element Below"},
+            {"cfg_prop": "p3", "text": "Element Below", "options": [(v, k.title()) for k,v in ELEMENT_IDS.items()]},
         ],
     }
-
 
 
     def __init__(self, config=None):
