@@ -5,9 +5,12 @@ export class Weave_CFG_Handler extends Text_Handler
 {
     constructor(fvpk, filename, bytes, meta)
     {
+        console.log("Yah we making a weave config");
         super(fvpk, filename, bytes, meta);
-        this.name = "Text Handler";
+        this.name = "Weave CFG Handler";
         this.envelope_css_class = "text";
+
+        this.config = Weave_CFG_Handler.initial_config;
 
         this.tabs = [
             {"name": "preferences", "text": "Prefs."},
@@ -30,7 +33,7 @@ export class Weave_CFG_Handler extends Text_Handler
         ];
 
         //this.encoding = "utf-8"; // utf-8, ascii
-        this.last_encoding = "utf-8"; // Used to check if a reparse is needed after changing encoding preferences. Starts at default initial config encoding.
+        this.last_encoding = "ascii-mapping"; // Used to check if a reparse is needed after changing encoding preferences. Starts at default initial config encoding.
         this.available_encodings = ["utf-8", "ascii", "ASCII (Mapping)"];
         this.partially_supported_extensions = [".ANS", ".DOC", ".LNK", ".MS", ".OZ", ".PIF", ".RTF", ".WPS", ".WRI"]; // TODO .ANS is temporary maybe?
         this.extension_based_initialization();
@@ -38,7 +41,7 @@ export class Weave_CFG_Handler extends Text_Handler
 
     static initial_config = {
         "renderer": {
-            "encoding": "utf-8",
+            "encoding": "ascii-mapping",
             "columns": 0,
         },
         "markdown": {
@@ -54,13 +57,16 @@ export class Weave_CFG_Handler extends Text_Handler
 
     parse_bytes() {
         this.pos = 0;
+        console.log("WCH Parse Bytes", this.config);
         if (this.config && this.config.renderer.encoding == "ascii-mapping")
         {
+            console.log("APPLYING ASCII MAPPING");
             this.encoded_text = Array.from(this.bytes.slice(this.pos, this.pos+this.bytes.byteLength)).map((x) => ASCII[x]).join("").replaceAll("♪◙", "\r\n").replaceAll("○", "\t");
             this.last_encoding = this.config.renderer.encoding;
         }
         else
         {
+            console.log("NOT ASCII MAPPING");
             this.encoded_text = new TextDecoder(this.encoding).decode(this.bytes);
             this.last_encoding = "utf-8"
         }
