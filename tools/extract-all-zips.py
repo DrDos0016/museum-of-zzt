@@ -55,20 +55,23 @@ def main():
         if not os.path.isdir(os.path.join(Z_EXTRACT, d)):
             os.mkdir(os.path.join(Z_EXTRACT, d))
 
-    qs = File.objects.filter(pk__gte=2800).order_by("id")
+    qs = File.objects.all().order_by("id")
 
     for f in qs:
-        if not f.file_exists():
-            print("ERROR:", f.phys_path(), "does not exist")
+        if not f.zgame:
+            print("ERROR: {} - {} does not exist".format(f, f.phys_path()))
             continue
 
         destination = find_destination(f)
 
         try:
-            zf = zipfile.ZipFile(f.phys_path())
+            zf = zipfile.ZipFile(f.zgame.phys_path())
         except zipfile.BadZipFile as e:
             print("BAD ZIP ON", f)
             print(e)
+            continue
+        except FileNotFoundError as e:
+            print("FILE NOT FOUND", f.zgame.phys_path())
             continue
 
         try:
