@@ -148,7 +148,6 @@ var PROPERTIES = {
     "player": ["fg", "bg", "char"],
     "ammo": ["fg", "bg", "char", "p1", "p3"],
 }
-console.log("P", PROPERTIES);
 </script>
 
 <script>
@@ -185,7 +184,6 @@ function handle_uploaded_file(file, ext)
         handler.scores = [];
         handler.bytes = array;
         handler.parse_bytes();
-        console.log(handler);
         $("input[name=filename]").val(working_filename)
         parse_uploaded_config(handler.encoded_text);
     }
@@ -231,7 +229,10 @@ function parse_uploaded_config(encoded_text)
             "objectshoot.snd": "object.snd.\\*shoot",
         }
         if (replacements[config_key])
+        {
+            console.log("Instead of ", config_key, "write that value to", replacements[config_key]);
             config_key = replacements[config_key];
+        }
 
 
         set_config_setting(config_key, value);
@@ -242,8 +243,6 @@ function parse_uploaded_config(encoded_text)
 
 function set_config_setting(config_key, value)
 {
-
-    console.log("Setting", config_key, "=", value);
     if (config_key == "world.counter")
     {
         set_world_counter(value);
@@ -256,6 +255,8 @@ function set_config_setting(config_key, value)
     }
     if (config_key == "tiger.p2" || config_key == "spinninggun.p2")
     {
+        if (value == "-")
+            value = 0;
         let element = config_key.split(".")[0];
         let projectile = 0; // Bullets
         if (value >= 128)
@@ -268,12 +269,32 @@ function set_config_setting(config_key, value)
         return true;
     }
 
-    if (config_key.endsWith("."))
-        config_key = config_key
+    if (config_key.endsWith(".keybind") && (value.length > 1)) // Unpack Keybinds and Extended Text
+    {
+        let key_text = value.slice(3, -1);
+        let input_num = config_key.split(".")[1];
+        value = value.slice(0,1); // Keep the char for normal processing
+        console.log("THIS KEYBIND IS SPECIAL", config_key, value, "input#", input_num, "KEYTEXT", key_text);
+        $("input[name=keybind-text-" + input_num + "]").val(key_text);
+    }
+
+    if (config_key.startsWith("XYZinput."))
+    {
+        set_custom_sidebar_counter(config_key, value);
+    }
 
     let widget_name = config_key.replaceAll(".", "\\.");
     // Default
     $("input[name=" + widget_name  + "]").val(value);
+
+    // Yes/No/Blank selects handle boolean inputs
+    if ($("select[name=" + widget_name + "]").hasClass("ynb"))
+    {
+        if (value == 0)
+            value = "FALSE";
+        if (value == 1)
+            value = "TRUE";
+    }
     $("select[name=" + widget_name + "]").val(value);
 }
 
@@ -297,6 +318,11 @@ function set_world_flag(value)
     $($("input[name=world\\.flag]")[LOADING_DATA.imported_flags]).val(value);
     LOADING_DATA.imported_flags++;
     LOADING_DATA.update_heights = true;
+}
+
+function set_custom_sidebar_counter(config_key, value)
+{
+    console.log("CSC", config_key, value);
 }
 
 function download_score_table()
@@ -456,8 +482,9 @@ function write_section_key_binds_standard()
     {
         let target = $("#weave-keybind-standard-table input")[idx];
         let name = $(target).attr("name");
-        let value = $(target).val()
-        output += name + ' = "' + value + '"\n';
+        let value = $(target).val();
+        if (value != "-")
+            output += name + ' = "' + value + '"\n';
     }
     return output;
 }
@@ -471,7 +498,6 @@ function write_section_key_binds_custom()
     for (let idx = 0; idx < $("#weave-keybind-table input").length; idx++)
     {
         let target = $("#weave-keybind-table input")[idx];
-        console.log($(target).attr("name"), $(target).val());
         switch ((idx + 1)  % 4) {
             case 1:
                 bind.row = $(target).val();
@@ -502,7 +528,6 @@ function write_section_key_binds_custom()
         output += 'input.' + (b+1) + '.label = "' + binds[b].label + '"\n';
     }
 
-    console.log(binds);
     return output;
 }
 
@@ -516,7 +541,6 @@ function write_section_sidebar_standard()
         let counter = counters[i];
         let v = $("input[name=counter\\." + counter + "]").val();
         let dv = $("input[name=counter\\." + counter + "]").attr("placeholder");
-        console.log(counter, v, dv);
 
         // Record non-defaults
         if (v != dv)
@@ -538,7 +562,6 @@ function write_section_sidebar_custom()
         row += 1;
         let counter = $(query[i]).val();
         let icon = $(query[i + 1]).val();
-        console.log("ROW", row, "COUNTER", counter, "ICON", icon);
         entries.push({"row": row, "counter": counter, "icon": icon});
     }
 
@@ -563,7 +586,6 @@ function write_section_palette()
 {
     let output = "## PALETTE\n";
     let palette_entries = $("#cfg-palette").find("input");
-    console.log("PAL", palette_entries);
     for (let i = 0; i < palette_entries.length; i++)
     {
         let val = $(palette_entries[i]).val();
@@ -573,29 +595,22 @@ function write_section_palette()
     return output;
 }
 
-function write_section_theme()
+function write_standard_section(section_name)
 {
-    let output = "## THEME - UNHANDLED\n";
-    return output;
-}
-
-function write_section_other()
-{
-    let output = "## OTHER\n";
-    let other_entries = $("#cfg-other").find("input", "select");
-    for (let i = 0; i < other_entries.length; i++)
+    let output = "## " + section_name.toUpperCase() + "\n";
+    let entries = $("#cfg-" + section_name).find("input, select");
+    for (let i = 0; i < entries.length; i++)
     {
-        let val = $(other_entries[i]).val();
-        if (val)
+        let val = $(entries[i]).val();
+        if (val != "-")
         {
-            if ($(other_entries[i]).data("quoted"))
+            if ($(entries[i]).data("quoted"))
                 val = '"' + val + '"';
-            output += $(other_entries[i]).attr("name") + " = " + val + "\n";
+            output += $(entries[i]).attr("name") + " = " + val + "\n";
         }
     }
     return output;
 }
-
 
 function dump_config()
 {
@@ -610,8 +625,8 @@ function dump_config()
     output_config += write_section_sidebar_standard();
     output_config += write_section_sidebar_custom();
     output_config += write_section_palette();
-    output_config += write_section_theme();
-    output_config += write_section_other();
+    output_config += write_standard_section("theme");
+    output_config += write_standard_section("other");
     $("#weave-cfg-raw").val(output_config);
 }
 
@@ -783,18 +798,6 @@ function update_sidebar_preview()
     }
 }
 
-function set_sidebar_icons()
-{
-    let defaults = [4, 5, 6, 7, 0, 8, 0] // Player, Am, To, Ge, Empty, Key, Empty
-    let widgets = $("select[name=select-element-icon]");
-    for (let idx = 0; idx < widgets.length; idx++)
-    {
-        //console.log(widgets[idx]);
-        $(widgets[idx]).val(defaults[idx]);
-    }
-}
-
-
 $(document).ready(function (){
     $("#dbg-remove-comments").click(debug_remove_comments);
     $("input[name=button-show-config]").click(dump_config);
@@ -804,8 +807,6 @@ $(document).ready(function (){
     $("input[name=button-counter-add]").click(counter_add)
     $("input[name=button-flag-add]").click(flag_add)
     $("#sidebar-update-preview-button").click(update_sidebar_preview);
-
-    set_sidebar_icons();
 
     update_appearances();
 

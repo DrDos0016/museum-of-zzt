@@ -426,25 +426,26 @@ class Weave_CFG_Editor_View(Museum_Base_Template_View):
 
         # For selects
         select_color_options = (
-            ("black", "Black"),
-            ("darkblue", "DkBlue"),
-            ("darkgreen", "DkGreen"),
-            ("darkcyan", "DkCyan"),
-            ("darkred", "DkRed"),
-            ("darkpurple", "DkPurple"),
-            ("darkyellow", "Brown"),
-            ("gray", "Gray"),
-            ("darkgray", "DkGray"),
-            ("blue", "Blue"),
-            ("green", "Green"),
-            ("cyan", "Cyan"),
-            ("red", "Red"),
-            ("purple", "Purple"),
-            ("yellow", "Yellow"),
-            ("white", "White"),
+            ("-", "-"),
+            ("Black", "Black"),
+            ("Dark Blue", "DkBlue"),
+            ("Dark Green", "DkGreen"),
+            ("Dark Cyan", "DkCyan"),
+            ("Dark Red", "DkRed"),
+            ("Dark Purple", "DkPurple"),
+            ("Brown", "Brown"),
+            ("Gray", "Gray"),
+            ("Dark Gray", "DkGray"),
+            ("Blue", "Blue"),
+            ("Green", "Green"),
+            ("Cyan", "Cyan"),
+            ("Red", "Red"),
+            ("Purple", "Purple"),
+            ("Yellow", "Yellow"),
+            ("White", "White"),
         )
         context["select_color_options"] = ""
-        for v, k in select_color_options:
+        for k, v in select_color_options:
             context["select_color_options"] += '\t<option value="{}">{}</option>\n'.format(v, k)
         context["select_color_options"] = mark_safe(context["select_color_options"])
 
@@ -494,4 +495,10 @@ class Weave_CFG_Editor_View(Museum_Base_Template_View):
             sequence_sidebar_counters.append({"row": row, "counter": n, "text": "-"})
             row += 1
         context["sequence_sidebar_counters"] = sequence_sidebar_counters
+
+        # Custom Sidebar Counters
+        csc = []
+        for x in range(3, 14):
+            csc.append((x, x + 11))
+        context["sequence_csc"] = csc
         return context

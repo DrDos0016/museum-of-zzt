@@ -1,7 +1,29 @@
 {% load site_tags %}
 {% load zzt_tags %}
 
+<p>Default Operation</p>
+<ul>
+    <li>
+        <b>Default Operation</b>
+        <ul>
+            <li><span class="keyword">-</span>: A dash will use Weave's default setting. No line will be written to the config.</li>
+            <li><span class="keyword"><i>Blank</i></span>: An empty input will write an empty string <span class="keyword">""</span> to the config. Used for disabling unwanted functions such as ZZT specific key binds or not writing certain text in the sidebar.</li>
+        </ul>
+    </li>
+</ul>
+
 <h2 id="elements">Element Properties</h2>
+
+<ul>
+    <li>
+        <b>Cycle</b>
+        <ul>
+            <li><span class="keyword">-1</span>: Element will not have a stat when created with <span class="keyword">#put</span> or other element spawning commands.</li>
+            <li><span class="keyword"><i>Blank</i></span>: Element will spawn with its default cycle.</li>
+        </ul>
+    </li>
+</ul>
+
 Set a message to empty string to disable. Set a message to "-" to use default.
 <table id="weave-element-table">
     <tr><th>Element</th><th>Appearance</th><th>Properties</th><th>Messages</th><th>Sounds</th></tr>
@@ -18,19 +40,19 @@ Set a message to empty string to disable. Set a message to "-" to use default.
             <div class="flex-container flex-wrap justify-space-between" style="align-items:flex-start; gap:4px 20px;">
                 <label>Cycle <input type="number" name="{{element_name}}.cycle" value="{{element.cycle|default:-1}}"></label>
                 <label>Can Shoot
-                    <select name="{{element_name}}.canshoot">{{select_ynb}}</select>
+                    <select name="{{element_name}}.canshoot" class="ynb">{{select_ynb}}</select>
                 </label>
                 <label>Can Put
-                    <select name="{{element_name}}.canput">{{select_ynb}}</select>
+                    <select name="{{element_name}}.canput" class="ynb">{{select_ynb}}</select>
                 </label>
                 <label>Walkable
-                    <select name="{{element_name}}.walkable">{{select_ynb}}</select>
+                    <select name="{{element_name}}.walkable" class="ynb">{{select_ynb}}</select>
                 </label>
                 <label>Pushable
-                    <select name="{{element_name}}.pushable">{{select_ynb}}</select>
+                    <select name="{{element_name}}.pushable" class="ynb">{{select_ynb}}</select>
                 </label>
                 <label>See Dark
-                    <select name="{{element_name}}.seedark">{{select_ynb}}</select>
+                    <select name="{{element_name}}.seedark" class="ynb">{{select_ynb}}</select>
                 </label>
                 {% for p in element.specific_properties %}
                 <label>{{p.text|title}} {% if not p.options %}<input name="{{element_name}}.{{p.cfg_prop}}" value="-" type="{{p.kind|default:'text'}}">{% else %}
@@ -107,14 +129,14 @@ theme.shift.msg = " Shift "
 #Set to "" to disable cheats
 keys.cheat.bind = "?"
 
-<p>Set key to blank to disable. Items marked with a * cannot be disabled, but will be hidden from the sidebar.</p>
+<p>Set key to blank to disable.</p>
 
 <table id="weave-keybind-standard-table">
     <tr><th>Action</th><th>Key</th><th>Text</th></tr>
     <tr><th>Torch</th><td><input class="input-key" name="keys.torch.bind" value="-"></td><td><input name="keys.torch.label" maxlength="12" value="-"></td></tr>
     <tr><th>Sound</th><td><input class="input-key" name="keys.sound.bind" value="-"></td><td>
-            <label>Sound On <input name="keys.sound.label.on" maxlength="12" value="-"></label><br>
-            <label>Sound Off <input name="keys.sound.label.off" maxlength="12" value="-"></label>
+            <label>When Sound Is On <input name="keys.sound.label.on" maxlength="12" value="-"></label><br><br>
+            <label>When Sound Is Off <input name="keys.sound.label.off" maxlength="12" value="-"></label>
         </td>
     </tr>
     <tr><th>Help</th><td><input class="input-key" name="keys.help.bind" value="-"></td><td><input name="keys.help.label" maxlength="12" value="-"></td></tr>
@@ -122,19 +144,10 @@ keys.cheat.bind = "?"
     <tr><th>Pause</th><td><input class="input-key" name="keys.pause.bind" value="-"></td><td>
         <input name="keys.pause.label" maxlength="12" value="-">
     </td></tr>
-    <tr><th>Move*</th><td><input class="input-key" name="keys.move.bind" value="-"></td><td><input name="keys.move.label" maxlength="12" value="-"></td></tr>
-    <tr><th>Shoot*</th><td><input class="input-key" name="keys.shoot.bind" value="-"></td><td><input name="keys.shoot.label" maxlength="12" value="-"></td></tr>
-    <tr><th>Shift</th><td><input class="input-key" name="keys.shift.bind" value="-"></td><td><input name="keys.shift.label" maxlength="12" value="-"></td></tr>
-    <tr><th>Cheat</th><td><input class="input-key" name="keys.cheat.bind" value="-"></td><td><input name="keys.cheat.label" maxlength="12" value="-"></td></tr>
+    <tr><th>Cheat</th><td><input class="input-key" name="keys.cheat.bind" value="-"></td><td><i>N/A</i></tr>
 </table>
 
 <h3>Custom Key Binds</h3>
-input.1.keybind = "P"
-input.1.label = "Pause"
-input.1.sidebar.row = "22"
-input.2.keybind = "S"
-input.2.label = "Save Game"
-input.2.sidebar.row = "23"
 
 <table id="weave-keybind-table">
     <tr><th style="width:3ch;">#</th><th>Row</th><th>Key</th><th>Key Text</th><th>Label</th></tr>
@@ -142,8 +155,8 @@ input.2.sidebar.row = "23"
         <th>{{forloop.counter}}</th>
         <td><input name="input.{{forloop.counter}}.sidebar.row" type="number" min="0" max="25" value="0"></td>
         <td><input name="input.{{forloop.counter}}.keybind" maxlength="1" value=""></td>
-        <td><input name="keybind-text" maxlength="12" value=""></td>
-        <td><input name="keybind-label" maxlength="" value=""></td>
+        <td><input name="keybind-text-{{forloop.counter}}" maxlength="12" value=""></td>
+        <td><input name="input.{{forloop.counter}}.label" maxlength="" value=""></td>
     </tr>
     {% endfor %}
 </table>
@@ -161,116 +174,20 @@ input.2.sidebar.row = "23"
 <h3>Custom Sidebar Counters</h3>
 <table id="weave-sidebar-custom-table">
     <tr><th>Row</th><th>Text/Counter</th><th>Icon</th><th>Row</th><th>Text/Counter</th><th>Icon</th></tr>
+    {% for l,r  in sequence_csc %}
     <tr>
-        <th>3</th><td><input></td><td><select name="select-element-icon">
+        <th>{{l}}</th><td><input name="csc" data-row="{{l}}"></td><td><select name="select-element-icon">
+            <option value="-">-</option>
             {% for k, v in weave_config.ELEMENT_IDS.items %}<option value="{{v}}">{{k|title}}</option>
             {% endfor %}
         </select></td>
-        <th>14</th><td><input></td><td><select name="select-element-icon">
+        <th>{{r}}</th><td><input name="csc" data-row="{{r}}"></td><td><select name="select-element-icon">
+            <option value="-">-</option>
             {% for k, v in weave_config.ELEMENT_IDS.items %}<option value="{{v}}">{{k|title}}</option>
             {% endfor %}
         </select></td>
     </tr>
-    <tr>
-        <th>4</th><td><input></td><td><select name="select-element-icon">
-            {% for k, v in weave_config.ELEMENT_IDS.items %}<option value="{{v}}">{{k|title}}</option>
-            {% endfor %}
-        </select></td>
-        <th>15</th><td><input></td><td><select name="select-element-icon">
-            {% for k, v in weave_config.ELEMENT_IDS.items %}<option value="{{v}}">{{k|title}}</option>
-            {% endfor %}
-        </select></td>
-    </tr>
-    <tr>
-        <th>5</th><td><input></td><td><select name="select-element-icon">
-            {% for k, v in weave_config.ELEMENT_IDS.items %}<option value="{{v}}">{{k|title}}</option>
-            {% endfor %}
-        </select></td>
-        <th>16</th><td><input></td><td><select name="select-element-icon">
-            {% for k, v in weave_config.ELEMENT_IDS.items %}<option value="{{v}}">{{k|title}}</option>
-            {% endfor %}
-        </select></td>
-    </tr>
-    <tr>
-        <th>6</th><td><input></td><td><select name="select-element-icon">
-            {% for k, v in weave_config.ELEMENT_IDS.items %}<option value="{{v}}">{{k|title}}</option>
-            {% endfor %}
-        </select></td>
-        <th>17</th><td><input></td><td><select name="select-element-icon">
-            {% for k, v in weave_config.ELEMENT_IDS.items %}<option value="{{v}}">{{k|title}}</option>
-            {% endfor %}
-        </select></td>
-    </tr>
-    <tr>
-        <th>7</th><td><input></td><td><select name="select-element-icon">
-            {% for k, v in weave_config.ELEMENT_IDS.items %}<option value="{{v}}">{{k|title}}</option>
-            {% endfor %}
-        </select></td>
-        <th>18</th><td><input></td><td><select name="select-element-icon">
-            {% for k, v in weave_config.ELEMENT_IDS.items %}<option value="{{v}}">{{k|title}}</option>
-            {% endfor %}
-        </select></td>
-    </tr>
-    <tr>
-        <th>8</th><td><input></td><td><select name="select-element-icon">
-            {% for k, v in weave_config.ELEMENT_IDS.items %}<option value="{{v}}">{{k|title}}</option>
-            {% endfor %}
-        </select></td>
-        <th>19</th><td><input></td><td><select name="select-element-icon">
-            {% for k, v in weave_config.ELEMENT_IDS.items %}<option value="{{v}}">{{k|title}}</option>
-            {% endfor %}
-        </select></td>
-    </tr>
-    <tr>
-        <th>9</th><td><input></td><td><select name="select-element-icon">
-            {% for k, v in weave_config.ELEMENT_IDS.items %}<option value="{{v}}">{{k|title}}</option>
-            {% endfor %}
-        </select></td>
-        <th>20</th><td><input></td><td><select name="select-element-icon">
-            {% for k, v in weave_config.ELEMENT_IDS.items %}<option value="{{v}}">{{k|title}}</option>
-            {% endfor %}
-        </select></td>
-    </tr>
-    <tr>
-        <th>10</th><td><input></td><td><select name="select-element-icon">
-            {% for k, v in weave_config.ELEMENT_IDS.items %}<option value="{{v}}">{{k|title}}</option>
-            {% endfor %}
-        </select></td>
-        <th>21</th><td><input></td><td><select name="select-element-icon">
-            {% for k, v in weave_config.ELEMENT_IDS.items %}<option value="{{v}}">{{k|title}}</option>
-            {% endfor %}
-        </select></td>
-    </tr>
-    <tr>
-        <th>11</th><td><input></td><td><select name="select-element-icon">
-            {% for k, v in weave_config.ELEMENT_IDS.items %}<option value="{{v}}">{{k|title}}</option>
-            {% endfor %}
-        </select></td>
-        <th>22</th><td><input></td><td><select name="select-element-icon">
-            {% for k, v in weave_config.ELEMENT_IDS.items %}<option value="{{v}}">{{k|title}}</option>
-            {% endfor %}
-        </select></td>
-    </tr>
-    <tr>
-        <th>12</th><td><input></td><td><select name="select-element-icon">
-            {% for k, v in weave_config.ELEMENT_IDS.items %}<option value="{{v}}">{{k|title}}</option>
-            {% endfor %}
-        </select></td>
-        <th>23</th><td><input></td><td><select name="select-element-icon">
-            {% for k, v in weave_config.ELEMENT_IDS.items %}<option value="{{v}}">{{k|title}}</option>
-            {% endfor %}
-        </select></td>
-    </tr>
-    <tr>
-        <th>13</th><td><input></td><td><select name="select-element-icon">
-            {% for k, v in weave_config.ELEMENT_IDS.items %}<option value="{{v}}">{{k|title}}</option>
-            {% endfor %}
-        </select></td>
-        <th>24</th><td><input></td><td><select name="select-element-icon">
-            {% for k, v in weave_config.ELEMENT_IDS.items %}<option value="{{v}}">{{k|title}}</option>
-            {% endfor %}
-        </select></td>
-    </tr>
+    {% endfor %}
 </table>
 
 <input type="button" id="sidebar-update-preview-button" value="Update Preview">
@@ -396,48 +313,48 @@ pal.white = [ 63, 63, 63 ]
 <h2 id="theme">Theme</h2>
 
     <table id="cfg-theme">
-    <tr><th>BG Alt 1</th><td><select name="theme.bg.alt1">{{select_color_options}}</select></td></tr>
-    <tr><th>BG Alt 2</th><td><select name="theme.bg.alt2">{{select_color_options}}</select></td></tr>
-    <tr><th>BG Sidebar</th><td><select name="theme.bg.sidebar">{{select_color_options}}</select></td></tr>
-    <tr><th>Blinking</th><td><select name="theme.blinking">{{select_ynb}}</select></td></tr>
-    <tr><th>FG Alt</th><td><select name="theme.fg.alt">{{select_color_options}}</select></td></tr>
-    <tr><th>FG Special</th><td><select name="theme.fg.special">{{select_color_options}}</select></td></tr>
-    <tr><th>FG Text 1</th><td><select name="theme.fg.text1">{{select_color_options}}</select></td></tr>
-    <tr><th>FG Text 2</th><td><select name="theme.fg.text2">{{select_color_options}}</select></td></tr>
-    <tr><th>Move Text</th><td><input name="theme.move.msg"></td></tr>
-    <tr><th>Pause Text</th><td><input name="theme.pause.msg"></td></tr>
-    <tr><th>Shift Text</th><td><input name="theme.shift.msg"></td></tr>
-    <tr><th>Shoot Text</th><td><input name="theme.shoot.msg"></td></tr>
-    <tr><th>Prompt Text</th><td><input name="theme.titleprompt"></td></tr>
+    <tr><th>Blinking</th><td><select name="theme.blinking" class="ynb">{{select_ynb}}</select></td></tr>
+    <tr><th>BG Alt 1</th><td><select name="theme.bg.alt1" data-quoted="true">{{select_color_options}}</select></td></tr>
+    <tr><th>BG Alt 2</th><td><select name="theme.bg.alt2" data-quoted="true">{{select_color_options}}</select></td></tr>
+    <tr><th>BG Sidebar</th><td><select name="theme.bg.sidebar" data-quoted="true">{{select_color_options}}</select></td></tr>
+    <tr><th>FG Alt</th><td><select name="theme.fg.alt" data-quoted="true">{{select_color_options}}</select></td></tr>
+    <tr><th>FG Special</th><td><select name="theme.fg.special" data-quoted="true">{{select_color_options}}</select></td></tr>
+    <tr><th>FG Text 1</th><td><select name="theme.fg.text1" data-quoted="true">{{select_color_options}}</select></td></tr>
+    <tr><th>FG Text 2</th><td><select name="theme.fg.text2" data-quoted="true">{{select_color_options}}</select></td></tr>
+    <tr><th>Move Text</th><td><input name="theme.move.msg" data-quoted="true" value="-"></td></tr>
+    <tr><th>Paused Text</th><td><input name="theme.pause.msg" data-quoted="true" value="-"></td></tr>
+    <tr><th>Shift Text</th><td><input name="theme.shift.msg" data-quoted="true" value="-"></td></tr>
+    <tr><th>Shoot Text</th><td><input name="theme.shoot.msg" data-quoted="true" value="-"></td></tr>
+    <tr><th>Prompt Text</th><td><input name="theme.titleprompt" data-quoted="true" value="-"></td></tr>
 </table>
 
 <h2 id="other">Other Settings</h2>
 <table id="cfg-other">
-    <tr><th>Can't Shoot Message</th><td><input name="canshoot.msg"></td></tr>
-    <tr><th>Dark Board Message</th><td><input name="darkboard.msg"></td></tr>
-    <tr><th>Error Message</th><td><input name="error.msg"></td></tr>
-    <tr><th>Error Sound</th><td><input name="error.snd"></td></tr>
-    <tr><th>Game Over Message</th><td><input name="gameover.msg"></td></tr>
-    <tr><th>Game Over Sound</th><td><input name="gameover.snd"></td></tr>
-    <tr><th>Low Timer Message</th><td><input name="lowtimer.msg"></td></tr>
-    <tr><th>Low Timer Sound</th><td><input name="lowtimer.snd"></td></tr>
-    <tr><th>Push Sound</th><td><input name="push.snd"></td></tr>
-    <tr><th>Stat Destroyed Sound</th><td><input name="statdeath.snd"></td></tr>
-    <tr><th>Cheat Sound</th><td><input name="cheat.snd"></td></tr>
-    <tr><th>Player Damage</th><td><input name="other.ouchdamage" value="-"></td></tr>
-    <tr><th>Torch Radius</th><td><label>Ratio X <input name="other.torchratiox" value=""></label><label>Ratio Y <input name="other.torchratioy" value=""></label></td></tr>
-    <tr><th>Torch Size</th><td><input name="other.torchsize" value=""></td></tr>
-    <tr><th>Bomb Radius</th><td><label>Ratio X <input name="other.bombratiox" value=""></label><label>Ratio Y <input name="other.bombratioy" value=""></label></td></tr>
-    <tr><th>Bomb Size</th><td><input name="other.bombsize" value=""></td></tr>
-    <tr><th>Max OOP Executed</th><td><input name="other.maxoop" value=""></td></tr>
-    <tr><th>Endgame Grace Period</th><td><input name="other.graceperiod" type="number" value=""></td></tr>
-    <tr><th>Friendly Fire</th><td><select name="other.friendlyfire">{{select_ynb}}</select></td></tr>
-    <tr><th>Footstep Sounds</th><td><select name="other.footsteps">{{select_ynb}}</select></td></tr>
+    <tr><th>Can't Shoot Message</th><td><input name="cantshoot.msg" data-quoted="true" value="-"></td></tr>
+    <tr><th>Dark Board Message</th><td><input name="darkboard.msg" data-quoted="true" value="-"></td></tr>
+    <tr><th>Error Message</th><td><input name="error.msg" data-quoted="true" value="-"></td></tr>
+    <tr><th>Error Sound</th><td><input name="error.snd" data-quoted="true" value="-"></td></tr>
+    <tr><th>Game Over Message</th><td><input name="gameover.msg" data-quoted="true" value="-"></td></tr>
+    <tr><th>Game Over Sound</th><td><input name="gameover.snd" data-quoted="true" value="-"></td></tr>
+    <tr><th>Low Timer Message</th><td><input name="lowtimer.msg" data-quoted="true" value="-"></td></tr>
+    <tr><th>Low Timer Sound</th><td><input name="lowtimer.snd" data-quoted="true" value="-"></td></tr>
+    <tr><th>Push Sound</th><td><input name="push.snd" data-quoted="true" value="-"></td></tr>
+    <tr><th>Stat Destroyed Sound</th><td><input name="statdeath.snd" data-quoted="true" value="-"></td></tr>
+    <tr><th>Cheat Sound</th><td><input name="cheat.snd" data-quoted="true" value="-"></td></tr>
+    <tr><th>Player Damage</th><td><input name="other.ouchdamage" value="-" value="-"></td></tr>
+    <tr><th>Torch Radius</th><td><label>Ratio X <input name="other.torchratiox" value="-"></label><label>Ratio Y <input name="other.torchratioy" value="-"></label></td></tr>
+    <tr><th>Torch Size</th><td><input name="other.torchsize" value="-"></td></tr>
+    <tr><th>Bomb Radius</th><td><label>Ratio X <input name="other.bombratiox" value="-"></label><label>Ratio Y <input name="other.bombratioy" value="-"></label></td></tr>
+    <tr><th>Bomb Size</th><td><input name="other.bombsize" value="-"></td></tr>
+    <tr><th>Max OOP Executed</th><td><input name="other.maxoop" value="-"></td></tr>
+    <tr><th>Endgame Grace Period</th><td><input name="other.graceperiod" type="number" value="-1"></td></tr>
+    <tr><th>Friendly Fire</th><td><select name="other.friendlyfire" class="ynb">{{select_ynb}}</select></td></tr>
+    <tr><th>Footstep Sounds</th><td><select name="other.footsteps" class="ynb">{{select_ynb}}</select></td></tr>
     <tr><th>High Scores</th><td><input name="other.highscores" type="number" value="-1" min="-1" max="30"></td></tr>
-    <tr><th>Default Object Name</th><td><input name="default.object.name" value="" data-quoted="true"></td></tr>
-    <tr><th>Default Scroll Name</th><td><input name="default.scroll.name" value="" data-quoted="true"></td></tr>
-    <tr><th>Starting Board</th><td><input name="other.startboard" value=""></td></tr>
-    <tr><th>Strict Array</th><td><select name="other.strictarray">{{select_ynb}}</select></td></tr>
+    <tr><th>Default Object Name</th><td><input name="default.object.name" value="-" data-quoted="true"></td></tr>
+    <tr><th>Default Scroll Name</th><td><input name="default.scroll.name" value="-" data-quoted="true"></td></tr>
+    <tr><th>Starting Board</th><td><input name="other.startboard" value="-"></td></tr>
+    <tr><th>Strict Array</th><td><select name="other.strictarray" class="ynb">{{select_ynb}}</select></td></tr>
 </table>
 
 <input name="theme.pause.msg" maxlength="12">
