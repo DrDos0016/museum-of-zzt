@@ -76,6 +76,10 @@ function apply_form_shortcut()
         $("#id_discord_channel").val("announcements");
         set_discord_mentions([]);
         $("#id_discord_media").prop("checked", "");
+        $("#id_media_1").val(`/static/zap/media/${date.getFullYear()}/${month_padded}/s1.png`);
+        $("#id_media_2").val(`/static/zap/media/${date.getFullYear()}/${month_padded}/s2.png`);
+        $("#id_media_3").val(`/static/zap/media/${date.getFullYear()}/${month_padded}/s3.png`);
+        $("#id_media_4").val(`/static/zap/media/${date.getFullYear()}/${month_padded}/s4.png`);
         $("#id_hashtags").val("#vod, #zzt");
 
         let offset = date.getDay() % TEMPLATES.vod.length;
