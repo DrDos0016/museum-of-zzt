@@ -25,8 +25,11 @@ def main():
     if confirm == "yes":
         print("Deleting removed articles...")
         for a in Article.objects.removed():
-            print(a)
-            a.delete()
+            if a.pk != 1:
+                print(a)
+                a.delete()
+            else:
+                print("Excluding", a)
         print("Done!")
         print("Deleting removed file objects...")
         for f in File.objects.filter(details__id=DETAIL_REMOVED):
