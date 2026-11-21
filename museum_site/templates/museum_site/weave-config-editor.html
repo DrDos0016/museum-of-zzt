@@ -196,8 +196,13 @@ function parse_uploaded_config(encoded_text)
     for (let idx=0; idx < lines.length; idx++)
     {
         let line = lines[idx].trim();
-        if (line == "" || line.startsWith("#"))
+        if (line == "")
             continue;
+        if (line.startsWith("#"))
+        {
+            $("textarea[name=ignored_comments]").val($("textarea[name=ignored_comments]").val() + line + "\n");
+            continue;
+        }
 
         let components = line.split("=");
         let config_key = components[0].trim();
@@ -227,6 +232,8 @@ function parse_uploaded_config(encoded_text)
             "outoftorches.msg": "torch.msg.\\*outof",
             "notdark.msg": "torch.msg.\\*notdark",
             "objectshoot.snd": "object.snd.\\*shoot",
+            "default.object.name": "object.\\*default_name",
+            "default.scroll.name": "scroll.\\*default_name",
         }
         if (replacements[config_key])
         {
@@ -245,13 +252,11 @@ function set_config_setting(config_key, value)
 {
     if (config_key == "world.counter")
     {
-        set_world_counter(value);
-        return true;
+        return set_world_counter(value);
     }
     if (config_key == "world.flag")
     {
-        set_world_flag(value);
-        return true;
+        return set_world_flag(value);
     }
     if (config_key == "tiger.p2" || config_key == "spinninggun.p2")
     {
@@ -305,8 +310,10 @@ function set_world_counter(value)
         counter_add();
 
     $($("input[name=world\\.counter]")[LOADING_DATA.imported_counters]).val(value);
+
     LOADING_DATA.imported_counters++;
     LOADING_DATA.update_heights = true;
+    return true;
 }
 
 function set_world_flag(value)
@@ -318,6 +325,7 @@ function set_world_flag(value)
     $($("input[name=world\\.flag]")[LOADING_DATA.imported_flags]).val(value);
     LOADING_DATA.imported_flags++;
     LOADING_DATA.update_heights = true;
+    return true;
 }
 
 function set_custom_sidebar_counter(config_key, value)
@@ -440,9 +448,18 @@ function write_section_elements()
         }
         else if (name == "object")
         {
+            let default_name = $("input[name=object\\.\\*default_name").val();
+            if (default_name != "-")
+                output += 'default.object.name = "' + default_name + '"\n';
             let snd = $("input[name=object\\.snd\\.\\*shoot]").val()
             if (snd != "-")
                 output += 'objectshoot.snd = "' + snd + '"\n';
+        }
+        else if (name == "scroll")
+        {
+            let default_name = $("input[name=scroll\\.\\*default_name").val();
+            if (default_name != "-")
+                output += 'default.scroll.name = "' + default_name + '"\n';
         }
         else if (name == "tiger" || name == "spinninggun")
         {
@@ -854,7 +871,6 @@ function debug_remove_comments()
     {% endfor %}</div>
 </div>
 
-
 <h2 id="load">Load Existing Config</h2>
 <div class="field-wrapper" data-field="user_upload">
     <label for="id_user_upload">Load Weave <span class="keyword">.CFG</span> File:</label>
@@ -867,6 +883,10 @@ function debug_remove_comments()
     </div>
 </div>
 <hr>
+<p><b>Ignored Comments</b>: Lines starting with a # are not preserved!</p>
+<textarea name="ignored_comments" style="width:500px;height:150px"></textarea>
+<p><b>Unparsed Lines</b>: These lines did not match any known config setting. Either you have an error or this page does!</p>
+<textarea name="unparsed_lines" style="width:500px;height:150px"></textarea>
 
 {% include 'museum_site/subtemplate/weave-config.html' %}
 
