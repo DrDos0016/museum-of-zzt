@@ -31,16 +31,16 @@ def main():
     """
     #contest = Contest(title="Winter 1999 24 Hours of ZZT")
     to_build = [
-
-
-        Contest(title="Test 24 Hours of ZZT", topic="TestTopic", when="1991-01-15", judges=["Arnold", "Betty", "Charles", "Dos", "E. Honda"], available_scores=["official", "dos"], has_judgment=True, src_csv_path="/home/drdos/projects/museum-of-zzt/tools/info.csv", contest_zfile_key="24hoz-spr1999"),
+        #Contest(title="Test 24 Hours of ZZT", topic="TestTopic", when="1991-01-15", judges=["Arnold", "Betty", "Charles", "Dos", "E. Honda"], available_scores=["official", "dos"], has_judgment=True, src_csv_path="/home/drdos/projects/museum-of-zzt/tools/info.csv", contest_zfile_key="24hoz-spr1999"),
         # 1998
-        Contest(title="Summer 1998 24 Hours of ZZT", topic="Night", when="1998-07-10", host="Mono", judges=["Creator", "Kev Vance", "xf"], available_scores=["partial", "dos", "if"], has_judgment=False, src_csv_path="/home/drdos/projects/museum-of-zzt/tools/master-24hoz-data/night.csv", contest_zfile_key="24hoz-sum1998"),
+        #Contest(title="Summer 1998 24 Hours of ZZT", topic="Night", when="1998-07-10", host="Mono", judges=["Creator", "Kev Vance", "xf"], available_scores=["partial", "dos", "if"], has_judgment=False, src_csv_path="/home/drdos/projects/museum-of-zzt/tools/master-24hoz-data/night.csv", contest_zfile_key="24hoz-sum1998"),
         #Contest(title="Winter 1998 24 Hours of ZZT", topic="History", when="1998-12-28", judges=["myth", "Skullie", "Lemmer", "emmzee"], available_scores=["partial", "dos", "if"], has_judgment=False, src_csv_path="/home/drdos/projects/museum-of-zzt/tools/master-24hoz-data/history.csv", contest_zfile_key="24hoz-win1998"),
         # 1999
-        Contest(title="Spring 1999 24 Hours of ZZT", topic="Fear", when="1999-03-27", judges=["HM", "GChucky", "myth", "DarkMage"], available_scores=["partial", "dos", "if"], has_judgment=False, src_csv_path="/home/drdos/projects/museum-of-zzt/tools/master-24hoz-data/fear.csv", contest_zfile_key="24hoz-spr1999"),
-        Contest(title="Summer 1999 24 Hours of ZZT", topic="Space", when="1999-06-25", judges=["Misteroo", "HM", "Lemmer", "Skullie", "Tseng"], available_scores=["official", "dos", "if"], has_judgment=True, src_csv_path="/home/drdos/projects/museum-of-zzt/tools/master-24hoz-data/space.csv", contest_zfile_key="24hoz-sum1999"),
-        Contest(title="Autumn 1999 24 Hours of ZZT", topic="Fantasy", when="1999-09-24", judges=["Knightt", "GChucky", "Koopo", "Skullie", "Tseng"], available_scores=["official", "dos", "if"], has_judgment=True, src_csv_path="/home/drdos/projects/museum-of-zzt/tools/master-24hoz-data/fantasy.csv", contest_zfile_key="24hoz-aut1999"),
+        #Contest(title="Spring 1999 24 Hours of ZZT", topic="Fear", when="1999-03-27", judges=["HM", "GChucky", "myth", "DarkMage"], available_scores=["partial", "dos", "if"], has_judgment=False, src_csv_path="/home/drdos/projects/museum-of-zzt/tools/master-24hoz-data/fear.csv", contest_zfile_key="24hoz-spr1999"),
+        #Contest(title="Summer 1999 24 Hours of ZZT", topic="Space", when="1999-06-25", judges=["Misteroo", "HM", "Lemmer", "Skullie", "Tseng"], available_scores=["official", "dos", "if"], has_judgment=True, src_csv_path="/home/drdos/projects/museum-of-zzt/tools/master-24hoz-data/space.csv", contest_zfile_key="24hoz-sum1999"),
+        #Contest(title="Autumn 1999 24 Hours of ZZT", topic="Fantasy", when="1999-09-24", judges=["Knightt", "GChucky", "Koopo", "Skullie", "Tseng"], available_scores=["official", "dos", "if"], has_judgment=True, src_csv_path="/home/drdos/projects/museum-of-zzt/tools/master-24hoz-data/fantasy.csv", contest_zfile_key="24hoz-aut1999"),
+        # 2000
+        Contest(title="Spring 2000 24 Hours of ZZT", topic="Food", when="2000-03-25", judges=["GipFace", "DarkMage", "Kev-San", "Knightt", "Chuck"], available_scores=["official", "dos"], has_judgment=True, src_csv_path="/home/drdos/projects/museum-of-zzt/tools/master-24hoz-data/food.csv", contest_zfile_key="24hoz-spr2000"),
     ]
 
     for contest in to_build:
@@ -126,7 +126,7 @@ class Contest():
             rows = sorted(self.entries, key=lambda item: item.get("title", "").lower())
         elif key == "dos":
             headings = self.dos_table_fields
-            rows = sorted(self.entries, key=lambda item: int(item.get("dos_rank", "")))
+            rows = sorted(self.entries, key=lambda item: int(item.get("dos_rank", 999)) if item.get("dos_rank") != "" else 99999)
         elif key == "if":
             headings = self.if_table_fields
             rows = sorted(self.entries, key=lambda item: int(item.get("if_rank", 0)) if item.get("if_rank") != "" else 99999)
