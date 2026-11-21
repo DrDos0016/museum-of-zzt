@@ -1,0 +1,188 @@
+{% load static %}
+{% load site_tags %}
+{% comment %}BLANK-CONTEST-OVERVIEW.HTML -- Used for tools/generate-contest-article.py{% endcomment %}
+<!-- Render date (UTC): {{render_date}}-->
+<style>
+.rank { text-align:center; }
+.rank-1.rank { background-color:gold}
+.rank-2.rank { background-color:silver}
+.rank-3.rank { background-color:var(--ega-darkyellow)}
+.tier-s { background-color: #80ff80 }
+.tier-a { background-color: #bcff77 }
+.tier-b { background-color: #ebff7a }
+.tier-c { background-color: #ffe472 }
+.tier-d { background-color: #ffb278 }
+.score-10 { background-color: #80ff80}
+.score-9 { background-color: #a0ff7a}
+.score-8 { background-color: #bcff77}
+.score-7 { background-color: #d4ff77}
+.score-6 { background-color: #ebff7a}
+.score-5 { background-color: #ffff80}
+.score-4 { background-color: #ffe472}
+.score-3 { background-color: #ffcb77}
+.score-2 { background-color: #ffb278}
+.score-1 { background-color: #ff9777}
+.score-0, .score--1 { background-color: #ff8080}
+.score- { background-color: #fff}
+.theme-dark td.score- { background-color: initial; }
+
+.theme-dark .rank-1.rank, .theme-dark .rank-2.rank, .theme-dark .rank-3.rank { color: #000; }
+.theme-dark .tier-a, .theme-dark .tier-b, .theme-dark .tier-c, .theme-dark .tier-d, .theme-dark .tier-s { color: #000; }
+.theme-dark .score-10, .theme-dark .score-9, .theme-dark .score-8, .theme-dark .score-7, .theme-dark .score-6, .theme-dark .score-5, .theme-dark .score-4, .theme-dark .score-3, .theme-dark .score-2, .theme-dark .score-1, .theme-dark .score-0, .theme-dark .score-, .theme-dark .score--1 { color: #000; }
+
+.table-wrapper { max-width: 90%; overflow:auto; margin:auto; }
+
+.entry-table
+{
+    overflow:auto;
+    margin:auto;
+    background:var(--board-list-bg);
+}
+
+.entry-table th { cursor:pointer; }
+
+.judge-commentary
+{
+    max-width:500px;
+    margin:auto;
+    padding:5px;
+    border:1px solid var(--border-color);
+    display:grid;
+    grid-template-areas: "name rating" "comment comment";
+    grid-template-columns:1fr auto;
+}
+
+.judge-name { grid-area: name; font-weight:bold; }
+.judge-rating { grid-area: rating; font-weight:bold; }
+.judge-comment { grid-area: comment; }
+
+.judge-commentary + .judge-commentary { margin-top:4px; }
+
+.judge-commentary p
+{
+    text-align:left;
+    margin-top:0px;
+    margin-bottom:0px;
+}
+
+.judge-commentary p + p
+{
+    margin-top:14px;
+    margin-bottom:14px;
+}
+
+.entry-placement
+{
+    font-style:oblique;
+    max-width:750px;
+    margin:auto;
+}
+
+h3.entry-title
+{
+    margin-bottom:0px;
+}
+</style>
+
+<script>
+// https://stackoverflow.com/questions/14267781/sorting-html-table-with-javascript
+const getCellValue = (tr, idx) => tr.children[idx].innerText || tr.children[idx].textContent;
+
+const comparer = (idx, asc) => (a, b) => ((v1, v2) =>
+    v1 !== '' && v2 !== '' && !isNaN(v1) && !isNaN(v2) ? v1 - v2 : v1.toString().localeCompare(v2)
+    )(getCellValue(asc ? a : b, idx), getCellValue(asc ? b : a, idx));
+
+$(document).ready(function (){
+    document.querySelectorAll('.data-table th').forEach(th => th.addEventListener('click', (() => {
+    const table = th.closest('table');
+    Array.from(table.querySelectorAll('tr:nth-child(n+2)'))
+        .sort(comparer(Array.from(th.parentNode.children).indexOf(th), this.asc = !this.asc))
+        .forEach(tr => table.appendChild(tr) );
+    })));
+});
+</script>
+
+<h2>Overview</h2>
+
+<h2>Judges</h2>
+
+<ul>
+    {% for judge in judges %}<li>{{judge}}</li>
+    {% endfor %}
+</ul>
+
+<h2>Scores</h2>
+
+<p><i><b>Click a heading in the tables below to sort by that field.</b></i></p>
+
+{% if tables.official %}
+<h3>Official Results</h3>
+<p>TODO</p>
+<div class="table-wrapper">
+<table class="data-table entry-table">
+{{tables.official|safe}}
+</table>
+</div>
+{% endif %}
+
+{% if tables.partial %}
+<h3>Official Results</h3>
+<p>TODO</p>
+<div class="table-wrapper">
+<table class="data-table entry-table">
+{{tables.partial|safe}}
+</table>
+</div>
+{% endif %}
+
+{% if tables.dos %}
+<h3>Dr. Dos's Rankings</h3>
+<p>TODO</p>
+<div class="table-wrapper">
+<table class="data-table entry-table">
+{{tables.dos|safe}}
+</table>
+</div>
+<div class="c" style="margin-top:14px;"><a href="{% static path|add:'/dos-tiers.png' %}" target="_blank"><img src="{% static path|add:'/dos-tiers.png' %}" style="width:250px"><br><i>Click for full image</i></a></div>
+{% endif %}
+
+{% if tables.if %}
+<h3>Hercules and Hydra's Scores</h3>
+<p>TODO</p>
+<div class="table-wrapper">
+<table class="data-table entry-table">
+{{tables.if|safe}}
+</table>
+</div>
+{% endif %}
+
+<h2>Entry Information</h2>
+{% for entry in entries %}
+<h3 id="entry-{{entry.prefix}}" class="entry-title">{{entry.medal}}{{entry.title}} by {{entry.author}}</h3>
+<div class="entry-placement">{% if entry.rank %}{{entry.rank}}{{entry.rank_suffix}} place. {% endif %} {% if entry.score_avg %}Average score: {{entry.score_avg}}{% endif %}</div>
+{{entry.dos_desc|default:"<i>ERROR NO DESCRIPTION SET</i>"|safe|linebreaks}}
+
+{% if has_judgment %}
+<h4>Judges' Remarks</h4>
+
+{% for remark in entry.remarks %}
+<div class="judge-commentary score-{{remark.score|floatformat:'0'}}">
+    <div class="judge-name">Judge #{{forloop.counter}}</div>
+    <div class="judge-rating">{% if remark.score %}({{remark.score}} / 10.0){% else %}<i>No rating</i>{% endif %}</div>
+    <div class="judge-comment">{% if remark.comment %}{{remark.comment|linebreaks}}{% else %}<p><i>No comment provided.</i></p>{% endif %}</div>
+</div>
+{% endfor %}
+{% endif %}
+
+{% image_set prefix=entry.prefix range=entry.screen_range %}
+<hr>
+{% endfor %}
+
+<h2>Links</h2>
+<ul>
+TODO
+<li><a href="https://www.digitalmzx.com/if/24hoz-1998.shtml" target="_blank">Interactive Fantasies 24 Hours of ZZT archive</a></li>
+<li><a href="https://web.archive.org/web/20050224163457/http://members.tripod.com/~Hydra78/rev-24h.htm#winter1998" target="_blank">Interactive Fantasies ZZT Review Archive - 24 Hours of ZZT Games (archived)</a></li>
+</ul>
+
+
