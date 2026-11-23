@@ -1,4 +1,8 @@
-.fg-icon { filter:sepia(1) hue-rotate(220deg) saturate(6); }
+.fg-icon {
+    color:transparent;
+    background-color:var(--ega-purple);
+    background-clip:text;
+}
 .unpublished { background-color:var(--hover-bg); }
 
 /* All Model Blocks */
@@ -22,7 +26,6 @@
 @media (max-width:500px) {
     .model-block-title { margin-bottom:14px; }
 }
-
 
 .model-block-icons
 {
