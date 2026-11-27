@@ -69,6 +69,20 @@ $(document).ready(function (){
 {% block content %}
 <h1>Debug Page</h1>
 
+<hr>
+<p><b>Basic Links</b></p>
+
+<ul>
+    <li><a href="https://unicodesnowmanforyou.com">Unicode snowman for you</a> - href only</li>
+    <li><a href="https://unicodesnowmanforyou.com" target="_blank">Unicode snowman for you</a> - target="_blank"</li>
+    <li><a href="https://unicodesnowmanforyou.com" target="_blank" class="noext">Unicode snowman for you</a> - target="_blank" + NOEXT ICON CLASS</li>
+    <li><a href="https://www.digitalmzx.com/">DigitalMZX</a> - href only</li>
+    <li><a href="https://www.digitalmzx.com/show.php?id=1" target="_blank">Bernard the Bard on DigitalMZX</a> - target="_blank"</li>
+    <li><a href="https://wiki.zzt.org/wiki/Main_Page">Wiki of ZZT</a> - href only</li>
+    <li><a href="https://wiki.zzt.org/wiki/Solid" target="_blank">Solid - Wiki of ZZT</a> - target="_blank"</li>
+</ul>
+<hr>
+
 <ol>
 {% for zf in zfiles %}
     <li>{% zfile_citation zf %}</li>
