@@ -29,6 +29,7 @@ tools/data
 tools/retired
 tools/z-extract
 tools/museum_db_dump.sql
+tools/wip*
 museum_site/wozzt-mastodon.secret
 museum_site/static/.well-known
 museum_site/static/admin
