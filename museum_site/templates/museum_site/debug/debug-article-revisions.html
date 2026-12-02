@@ -1,0 +1,319 @@
+{% extends "museum_site/main.html" %}
+
+{% load static %}
+{% load zzt_tags %}
+{% load site_tags %}
+{% load tz %}
+
+{% block style %}
+<style>
+.article-media
+{
+	border:6px ridge var(--ega-gray);
+	margin:14px auto 14px auto;
+	max-width:95vw;
+	overflow:auto;
+	
+	&.rescaled { border:6px ridge var(--ega-purple); }
+	
+	&.eng-zzt { width:640px; }
+	&.eng-nonzzt { width:fit-content; }
+	
+	img {
+		display:block;
+		image-rendering:pixelated;
+		object-position:0px 0px;
+		width:100%;
+		height:100%;
+		overflow:auto;
+	}
+	
+	&.nonzzt img
+	{
+		width:auto;
+		height:auto;
+	}
+	
+	img.cropped
+	{
+		object-fit:none;
+	}
+}
+
+
+.media-caption
+{
+	background:var(--ega-gray);
+	font-family:cp437;
+	text-align:center;
+	padding:0.25ch 1ch 0.25ch 1ch; 
+	border:6px ridge var(--border-color);
+	max-width:400px;
+	margin:7px auto 7px auto;
+	font-size:21px
+}
+
+.media-message
+{
+	background:var(--ega-black);
+	font-family:cp437;
+	text-align:center;
+	color:var(--ega-green);
+	width:fit-content;
+	margin:auto;
+	padding:0.25ch 1ch 0.25ch 1ch;
+	font-size:21px;
+	border:6px ridge var(--ega-gray);
+}
+
+.media-name
+{
+	background:var(--ega-darkblue);
+	font-family:cp437;
+	text-align:center;
+	color:var(--ega-yellow);
+	width:fit-content;
+	margin:auto;
+	padding:0.25ch 1ch 0.25ch 1ch;
+	min-width:200px;
+	font-size:21px;
+	border:6px ridge var(--ega-gray);
+}
+
+.lit-caption
+{
+	color:var(--ega-yellow);
+	background:var(--ega-black);
+}
+
+/* This page specifically */
+.example-tag { font-weight:bold;}
+
+/* Staff */
+.staff-crop-overlay
+{
+	display:block;
+	width:64px;
+	height:56px;
+	background-color:#00FFFF66;
+	position:relative;
+	top:0px;
+	left:0px;
+	outline:1px solid pink;
+	resize:both;
+	overflow:hidden;
+	max-width:750px;
+}
+</style>
+
+<style>
+/* This style block is meant for WIPs */ 
+#fwee-wrapper
+{
+	width:200px;
+	height:126px;
+	border:5px solid pink;
+	background:red;
+}
+
+#fwee-image
+{
+	object-fit:none;
+	object-position:-40px -70px;
+	width:100%;
+	height:100%;
+	background:green;
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function (){
+	let vw = window.innerWidth;
+	console.log("VW IS DETECTED AS", vw);
+	let uncrop_cutoff = 300;
+	if (vw >= 512)
+		return true; // All crops should fit
+	else if (vw <= uncrop_cutoff)
+		uncrop_cutoff = 240;
+	// Uncrop oversized crops
+	let cropped = $(".article-media img");
+	for (let idx = 0; idx < cropped.length; idx++)
+	{
+		let target = cropped[idx];
+		let w = $(target).width();
+		console.log("Checking image", w, vw, uncrop_cutoff);
+		if (w > uncrop_cutoff)
+		{
+			$(target).removeClass("cropped");
+			$(target).css("object-position", "0px 0px");
+			$(target).parent().css({"width": "auto", "height": "auto"});
+			$(target).parent().addClass("rescaled");
+		}
+	}
+});
+</script>
+
+<script>
+// This is a staff debug tool
+/*
+const crop_drag = {"ox": 0, "oy": 0, "oleft": 0, "otop": 0};
+$(document).ready(function (){
+	$(".XYZZYarticle-media img").on("click", function(e) {
+		$(this).addClass("cropping");
+		
+        let x = e.originalEvent.clientX;
+        let y = e.originalEvent.clientY;
+        let rect = $(this)[0].getBoundingClientRect();
+        crop_drag.ox = x
+        crop_drag.oy = y
+        console.log(x, y, rect);
+        
+        if ($(".staff-crop-overlay").length == 0)
+			$(this).parent().append("<div class='staff-crop-overlay' onclick='crop_media()'></div>");
+        
+        let left_pos = x - rect.x
+        let top_pos = y - rect.y
+        left_pos = left_pos;
+        top_pos = top_pos - rect.height - 4;
+        crop_drag.oleft = left_pos;
+        crop_drag.otop = top_pos;
+        $(".staff-crop-overlay").css({"left": left_pos, "top": top_pos});
+        console.log("TOP", top_pos);
+    });
+    
+});
+*/
+function crop_media()
+{
+	console.log("crop time!");
+	let crop_rect = $(".staff-crop-overlay")[0].getBoundingClientRect();
+	let media_rect = $("img.cropping")[0].getBoundingClientRect();
+	
+	console.log(crop_rect);
+	console.log(media_rect);
+	
+	// Crop left side of this many columns of pixels
+	let crop_left = media_rect.x - crop_rect.x;
+	// Crop top side
+	let crop_top = media_rect.x - crop_rect.y;
+	// Cropped Width
+	let crop_width = crop_rect.width;
+	let crop_height = crop_rect.height;
+	
+	$("img.cropping").parent().css({"width": crop_width, "height": crop_height, "z-index": 999});
+	$("img.cropping").css({"position": "relative", "top": -1 * crop_top, "left": crop_left, "max-width": "initial", "width": "min-content", "flex": "0 0 min-content", "z-index": 1});
+	
+	$("img.cropping").addClass("cropped").removeClass("cropping");
+	$(".staff-crop-overlay").remove();
+	
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<article class="{{article.category|slugify}}" data-article_id="{{article.id}}" data-article-slug="{{article.slug}}" data-schema="{{article.schema}}">
+<h1>Debug Article Revisions</h1>
+
+<img src="/static/images/crop-overlay.png">
+<hr>
+
+<p>This is a basic paragraph. {% lorem %}</p>
+<hr>
+
+<div class="example-tag">{% verbatim %}{% am 'test-zzt-screenshot-1.png' %}{% endverbatim %}<br>
+Basic screenshot. No arguments. Assumes ZZT image.</div>
+{% am 'test-zzt-screenshot-1.png' %}
+<hr>
+
+<div class="example-tag">{% verbatim %}{% am 'test-zzt-screenshot-1.png' crop='6,6,25,9' %}{% endverbatim %}<br>Test crop: Bug maze blue box. Using crop=(x,y,w,h).</div>
+{% am 'test-zzt-screenshot-1.png' crop='6,6,25,9' %}
+<hr>
+
+<div class="example-tag">{% verbatim %}{% am 'test-zzt-screenshot-1.png' crop='13,18,20,7' %}{% endverbatim %}<br>Test crop: Bug maze red box.</div>
+{% am 'test-zzt-screenshot-1.png' crop='13,18,20,7' %}
+<hr>
+
+<div class="example-tag">{% verbatim %}NOT LOCKED IN{% endverbatim %}<br>Test crop: Extreme dimensions 50x1.</div>
+{% am 'test-zzt-screenshot-1.png' crop='1,25,60,1' %}
+<hr>
+
+<div class="example-tag">{% verbatim %}NOT LOCKED IN{% endverbatim %}<br>Test crop: Extreme dimensions 1x25.</div>
+{% am 'test-zzt-screenshot-1.png' crop='28,1,1,25' %}
+<hr>
+
+<div class="example-tag">Basic screenshot. Marked as nonzzt<br>
+{% verbatim %}{% am 'test-small-image.png' 'nonzzt' %}{% endverbatim %}</div>
+{% am 'test-small-image.png' 'nonzzt' %}
+<hr>
+
+<div class="example-tag">Basic screenshot. Marked as nonzzt. With caption.<br>
+{% verbatim %}{% am 'test-small-image.png' 'nonzzt' cap='Careful this doesnt impact <span class="ega-blue">the image</span> width!' %}{% endverbatim %}</div>
+{% am 'test-small-image.png' 'nonzzt' cap='Careful this doesnt impact <span class="ega-blue">the image</span> width!' %}
+<hr>
+
+<div class="example-tag">ZZT Screenshot. With caption. For followups<br>
+{% verbatim %}{% am 'test-zzt-screenshot-1.png' cap='This is screen 1' %}{% endverbatim %}<br>
+{% am 'test-zzt-screenshot-1.png' cap='This is screen 1' %}
+<hr>
+
+<div class="example-tag">Pre-cropped to board. Set to board framing. With caption.</p>
+{% verbatim %}{% am 'test-zzt-screenshot-2.png' 'board' cap='Something about a one-sided romantic interest that always rejects them' %}{% endverbatim %}</div>
+{% am 'test-zzt-screenshot-2.png' 'board' cap='Something about a one-sided romantic interest that always rejects them' %}
+<hr>
+
+<div class="example-tag">ZZT Screenshot. Crop and caption. Yellow top-left<br>
+{% verbatim %}{% am 'test-zzt-screenshot-1.png' crop='49,18,11,6' cap='Icky bug alert!' %}<br>
+{% am 'test-zzt-screenshot-1.png' crop='1,18,13,8' cap='Centipedes are known for being long. As is this lengthy caption that is quite overkill if you ask me.' %}{% endverbatim %}</div>
+{% am 'test-zzt-screenshot-1.png' crop='49,18,11,6' cap='Icky bug alert!' %}
+{% am 'test-zzt-screenshot-1.png' crop='1,18,13,8' cap='Centipedes are known for being long. As is this lengthy caption that is quite overkill if you ask me.' %}
+<hr>
+
+<div class="example-tag">ZZT screenshot. Crop and custom message.<br>
+{% verbatim %}{% am 'test-zzt-screenshot-2.png' crop='37,5,18,12' message='Ammunition - 5 shots per XYZZY!! 42 chars!' %}{% endverbatim %}</div>
+{% am 'test-zzt-screenshot-2.png' crop='37,5,18,12' message='Ammunition - 5 shots per XYZZY!! 42 chars!' %}
+<hr>
+
+<div class="example-tag">ZZT screenshot. Name and custom message.<br>{% verbatim %}{% am 'test-zzt-screenshot-3.png' name="Reginald" message='Gems give you health!' %}{% endverbatim %}</div>
+{% am 'test-zzt-screenshot-3.png' name="Reginald" message='Gems give you health!' %}
+<hr>
+
+<div class="example-tag">ZZT screenshot. Lit autocaption and crop.<br>{% verbatim %}
+{% am 'test-zzt-screenshot-3.png' lit=1 crop='14,7,15,10' %}{% endverbatim %}</div>
+{% am 'test-zzt-screenshot-3.png' lit=1 crop='14,7,15,10' %}
+<hr>
+
+<div class="example-tag">Framing (Shorthand) tests [board/message/hud/popup/sidebar]<br>{% verbatim %}{% am 'test-zzt-screenshot-1.png' 'board' %}{% endverbatim %}</div>
+
+{% am 'test-zzt-screenshot-1.png' 'board' %}
+{% am 'test-zzt-screenshot-1.png' 'message' %}
+{% am 'test-zzt-screenshot-1.png' 'hud' %}
+{% am 'test-zzt-screenshot-4.png' 'popup' %}
+{% am 'test-zzt-screenshot-1.png' 'sidebar' %}
+<hr>
+
+<p>No media, only message + caption?</p>
+
+{% am '' message='This is my cool message' caption='And this is my caption' %}
+<hr>
+
+<div class="example-tag">Stupidly huge image for stress testing.<br></div>
+
+{% am 'test-huge.jpg' 'nonzzt' %}
+
+<h3>WORKBENCH A</h3>
+<p>Manual HTML for testing. Goal: Crop this image to the blue structure in Bug Maze.</p>
+
+<div class="" style="border:5px solid #000;width:160px;height:140px;">
+	<img src="/static/dev/test-zzt-screenshot-1.png" style="object-fit:none;object-position:32px 56px;width:100%;height:100%;">
+</div>
+
+<br><br>
+<div id="fwee-wrapper">
+	<img src="/static/dev/test-zzt-screenshot-1.png" id="fwee-image">
+</div>
+
+<p>Fin.</p>
+</article>
+{% endblock %}

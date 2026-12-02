@@ -1,0 +1,7 @@
+{% load static %}
+{% if name %}<div class="media-name">@{{name}}</div>{% endif %}
+{% if media_filename %}<div class="article-media {{engine}} {{framing}}{% if sh %} sh-{{sh}}{% endif %}"{% if wrapper_style %} style="{{wrapper_style}}"{% endif %}>
+<img src="{% static media_src %}"{% if i_cropped %} class="cropped"{% endif %}{% if i_style %} style="{{i_style}}"{% endif %}>
+</div>{% endif %}
+{% if message %}<div class="media-message">{{message}}</div>{% endif %}
+{% if caption %}<div class="media-caption{% if lit %} lit-caption{% endif %}">{{caption}}</div>{% endif %}
