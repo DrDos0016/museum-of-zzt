@@ -238,7 +238,7 @@ class ZztScroll(template.Node):
 
 @register.simple_tag()
 def zzt_img(*args, **kwargs):
-	# ENGINE [zzt/szzt] | SHORTHAND [] | ALT [] | TL/BR | CSS | MCROP | NCROP (name) | CAP | LIT | MESSAGE
+    # ENGINE [zzt/szzt] | SHORTHAND [] | ALT [] | TL/BR | CSS | MCROP | NCROP (name) | CAP | LIT | MESSAGE
     # Set up zzt/szzt specifics
     CHAR_WIDTH = 16 if kwargs.get("szzt") else 8
     CHAR_HEIGHT = 16 if kwargs.get("szzt") else 14
@@ -340,50 +340,50 @@ def szzt_img(*args, **kwargs):
 
 @register.inclusion_tag("museum_site/subtemplate/tag/article-media.html", takes_context=True)
 def am(context, media_filename, framing="", *args, **kwargs):
-	media_path = (context["article"].path if context.get("article") else "dev/")
-	wrapper_style = ""
-	i_style = ""
+    media_path = (context["article"].path if context.get("article") else "dev/")
+    wrapper_style = ""
+    i_style = ""
 
-	LIT_MSG = "¥ This board is normally dark. ¥"
-	FRAMING = {
-		"zzt-board": (1, 1, 60, 25),
-		"zzt-message": (1, 25, 60, 1),
-		"zzt-hud": (61, 6, 20, 9),
-		"zzt-popup": (6, 4, 49, 19),
-		"zzt-sidebar": (61, 1, 20, 25),
-	}
+    LIT_MSG = "¥ This board is normally dark. ¥"
+    FRAMING = {
+        "zzt-board": (1, 1, 60, 25),
+        "zzt-message": (1, 25, 60, 1),
+        "zzt-hud": (61, 6, 20, 9),
+        "zzt-popup": (6, 4, 49, 19),
+        "zzt-sidebar": (61, 1, 20, 25),
+    }
 
-	engine = kwargs.get("engine", "zzt")  # [zzt/szzt]
-	TILE_SIZE = {"zzt": (8, 14), "szzt": (8, 8), "nonzzt": (1, 1)}
-	tile_w, tile_h = TILE_SIZE.get(engine)
+    engine = kwargs.get("engine", "zzt")  # [zzt/szzt]
+    TILE_SIZE = {"zzt": (8, 14), "szzt": (8, 8), "nonzzt": (1, 1)}
+    tile_w, tile_h = TILE_SIZE.get(engine)
 
-	if framing == "nonzzt":
-		engine = "nonzzt"
-		framing = ""
-	elif framing:
-		(x, y, w, h) = FRAMING.get(engine + "-" + framing)
-	elif kwargs.get("crop"):
-		(x, y, w, h) = kwargs["crop"].split(",")
+    if framing == "nonzzt":
+        engine = "nonzzt"
+        framing = ""
+    elif framing:
+        (x, y, w, h) = FRAMING.get(engine + "-" + framing)
+    elif kwargs.get("crop"):
+        (x, y, w, h) = kwargs["crop"].split(",")
 
-	if framing or kwargs.get("crop"):
-		(x, y) = (int(x) - 1, int(y) - 1)
-		(w, h) = (int(w) * tile_w, int(h) * tile_h)
-		wrapper_style = "width:{}px;height:{}px;".format(w, h)
-		i_style = "object-position:-{}px -{}px;".format(x * tile_w, y * tile_h)
+    if framing or kwargs.get("crop"):
+        (x, y) = (int(x) - 1, int(y) - 1)
+        (w, h) = (int(w) * tile_w, int(h) * tile_h)
+        wrapper_style = "width:{}px;height:{}px;".format(w, h)
+        i_style = "object-position:-{}px -{}px;".format(x * tile_w, y * tile_h)
 
-	c = {
-		"engine": "eng-" + engine,
-		"media_src": media_path + media_filename,
-		"media_filename": media_filename,
-		"caption": kwargs.get("cap") or (LIT_MSG if kwargs.get("lit") else None),
-		"zoom": kwargs.get("z", 1),
-		"framing": ("framing-" + framing) if framing else "",
-		"wrapper_style": wrapper_style,
-		"i_style": i_style,
-		"i_cropped": True if i_style else False,
-		"message": kwargs.get("message"),
-		"name": kwargs.get("name"),
-		"lit": kwargs.get("lit"),
-		"shorthand": kwargs.get("sh"),
-	}
-	return c
+    c = {
+        "engine": "eng-" + engine,
+        "media_src": media_path + media_filename,
+        "media_filename": media_filename,
+        "caption": kwargs.get("cap") or (LIT_MSG if kwargs.get("lit") else None),
+        "zoom": kwargs.get("z", 1),
+        "framing": ("framing-" + framing) if framing else "",
+        "wrapper_style": wrapper_style,
+        "i_style": i_style,
+        "i_cropped": True if i_style else False,
+        "message": kwargs.get("message"),
+        "name": kwargs.get("name"),
+        "lit": kwargs.get("lit"),
+        "shorthand": kwargs.get("sh"),
+    }
+    return c
