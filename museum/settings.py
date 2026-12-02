@@ -29,6 +29,7 @@ ALLOWED_HOSTS = [
     "beta.museumofzzt.com",
     "django.pi",
     "192.168.254.27",
+    "192.168.254.33",
     "127.0.0.1",
     "testserver",
 ]
