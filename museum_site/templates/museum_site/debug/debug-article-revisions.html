@@ -9,81 +9,81 @@
 <style>
 .article-media
 {
-	border:6px ridge var(--ega-gray);
-	margin:14px auto 14px auto;
-	max-width:95vw;
-	overflow:auto;
-	
-	&.rescaled { border:6px ridge var(--ega-purple); }
-	
-	&.eng-zzt { width:640px; }
-	&.eng-nonzzt { width:fit-content; }
-	
-	img {
-		display:block;
-		image-rendering:pixelated;
-		object-position:0px 0px;
-		width:100%;
-		height:100%;
-		overflow:auto;
-	}
-	
-	&.nonzzt img
-	{
-		width:auto;
-		height:auto;
-	}
-	
-	img.cropped
-	{
-		object-fit:none;
-	}
+    border:6px ridge var(--ega-gray);
+    margin:14px auto 14px auto;
+    max-width:95vw;
+    overflow:auto;
+
+    &.rescaled { border:6px ridge var(--ega-purple); }
+
+    &.eng-zzt { width:640px; }
+    &.eng-nonzzt { width:fit-content; }
+
+    img {
+        display:block;
+        image-rendering:pixelated;
+        object-position:0px 0px;
+        width:100%;
+        height:100%;
+        overflow:auto;
+    }
+
+    &.nonzzt img
+    {
+        width:auto;
+        height:auto;
+    }
+
+    img.cropped
+    {
+        object-fit:none;
+    }
 }
 
 
 .media-caption
 {
-	background:var(--ega-gray);
-	font-family:cp437;
-	text-align:center;
-	padding:0.25ch 1ch 0.25ch 1ch; 
-	border:6px ridge var(--border-color);
-	max-width:400px;
-	margin:7px auto 7px auto;
-	font-size:21px
+    background:var(--ega-gray);
+    font-family:cp437;
+    text-align:center;
+    padding:0.25ch 1ch 0.25ch 1ch;
+    border:6px ridge var(--border-color);
+    max-width:400px;
+    margin:7px auto 7px auto;
+    font-size:21px
 }
 
 .media-message
 {
-	background:var(--ega-black);
-	font-family:cp437;
-	text-align:center;
-	color:var(--ega-green);
-	width:fit-content;
-	margin:auto;
-	padding:0.25ch 1ch 0.25ch 1ch;
-	font-size:21px;
-	border:6px ridge var(--ega-gray);
+    background:var(--ega-black);
+    font-family:cp437;
+    text-align:center;
+    color:var(--ega-green);
+    width:fit-content;
+    margin:auto;
+    padding:0.25ch 1ch 0.25ch 1ch;
+    font-size:28px;
+    border:6px ridge var(--ega-gray);
 }
 
 .media-name
 {
-	background:var(--ega-darkblue);
-	font-family:cp437;
-	text-align:center;
-	color:var(--ega-yellow);
-	width:fit-content;
-	margin:auto;
-	padding:0.25ch 1ch 0.25ch 1ch;
-	min-width:200px;
-	font-size:21px;
-	border:6px ridge var(--ega-gray);
+    background:var(--ega-darkblue);
+    font-family:cp437;
+    text-align:center;
+    color:var(--ega-yellow);
+    width:fit-content;
+    margin:auto;
+    padding:0.25ch 1ch 0.25ch 1ch;
+    min-width:200px;
+    font-size:21px;
+    border:6px ridge var(--ega-gray);
 }
 
 .lit-caption
 {
-	color:var(--ega-yellow);
-	background:var(--ega-black);
+    color:var(--ega-yellow);
+    background:var(--ega-black);
 }
 
 /* This page specifically */
@@ -92,37 +92,37 @@
 /* Staff */
 .staff-crop-overlay
 {
-	display:block;
-	width:64px;
-	height:56px;
-	background-color:#00FFFF66;
-	position:relative;
-	top:0px;
-	left:0px;
-	outline:1px solid pink;
-	resize:both;
-	overflow:hidden;
-	max-width:750px;
+    display:block;
+    width:64px;
+    height:56px;
+    background-color:#00FFFF66;
+    position:relative;
+    top:0px;
+    left:0px;
+    outline:1px solid pink;
+    resize:both;
+    overflow:hidden;
+    max-width:750px;
 }
 </style>
 
 <style>
-/* This style block is meant for WIPs */ 
+/* This style block is meant for WIPs */
 #fwee-wrapper
 {
-	width:200px;
-	height:126px;
-	border:5px solid pink;
-	background:red;
+    width:200px;
+    height:126px;
+    border:5px solid pink;
+    background:red;
 }
 
 #fwee-image
 {
-	object-fit:none;
-	object-position:-40px -70px;
-	width:100%;
-	height:100%;
-	background:green;
+    object-fit:none;
+    object-position:-40px -70px;
+    width:100%;
+    height:100%;
+    background:green;
 }
 </style>
 {% endblock %}
@@ -130,28 +130,28 @@
 {% block scripts %}
 <script>
 $(document).ready(function (){
-	let vw = window.innerWidth;
-	console.log("VW IS DETECTED AS", vw);
-	let uncrop_cutoff = 300;
-	if (vw >= 512)
-		return true; // All crops should fit
-	else if (vw <= uncrop_cutoff)
-		uncrop_cutoff = 240;
-	// Uncrop oversized crops
-	let cropped = $(".article-media img");
-	for (let idx = 0; idx < cropped.length; idx++)
-	{
-		let target = cropped[idx];
-		let w = $(target).width();
-		console.log("Checking image", w, vw, uncrop_cutoff);
-		if (w > uncrop_cutoff)
-		{
-			$(target).removeClass("cropped");
-			$(target).css("object-position", "0px 0px");
-			$(target).parent().css({"width": "auto", "height": "auto"});
-			$(target).parent().addClass("rescaled");
-		}
-	}
+    let vw = window.innerWidth;
+    console.log("VW IS DETECTED AS", vw);
+    let uncrop_cutoff = 300;
+    if (vw >= 512)
+        return true; // All crops should fit
+    else if (vw <= uncrop_cutoff)
+        uncrop_cutoff = 240;
+    // Uncrop oversized crops
+    let cropped = $(".article-media img");
+    for (let idx = 0; idx < cropped.length; idx++)
+    {
+        let target = cropped[idx];
+        let w = $(target).width();
+        console.log("Checking image", w, vw, uncrop_cutoff);
+        if (w > uncrop_cutoff)
+        {
+            $(target).removeClass("cropped");
+            $(target).css("object-position", "0px 0px");
+            $(target).parent().css({"width": "auto", "height": "auto"});
+            $(target).parent().addClass("rescaled");
+        }
+    }
 });
 </script>
 
@@ -160,19 +160,19 @@ $(document).ready(function (){
 /*
 const crop_drag = {"ox": 0, "oy": 0, "oleft": 0, "otop": 0};
 $(document).ready(function (){
-	$(".XYZZYarticle-media img").on("click", function(e) {
-		$(this).addClass("cropping");
-		
+    $(".XYZZYarticle-media img").on("click", function(e) {
+        $(this).addClass("cropping");
+
         let x = e.originalEvent.clientX;
         let y = e.originalEvent.clientY;
         let rect = $(this)[0].getBoundingClientRect();
         crop_drag.ox = x
         crop_drag.oy = y
         console.log(x, y, rect);
-        
+
         if ($(".staff-crop-overlay").length == 0)
-			$(this).parent().append("<div class='staff-crop-overlay' onclick='crop_media()'></div>");
-        
+            $(this).parent().append("<div class='staff-crop-overlay' onclick='crop_media()'></div>");
+
         let left_pos = x - rect.x
         let top_pos = y - rect.y
         left_pos = left_pos;
@@ -182,32 +182,32 @@ $(document).ready(function (){
         $(".staff-crop-overlay").css({"left": left_pos, "top": top_pos});
         console.log("TOP", top_pos);
     });
-    
+
 });
 */
 function crop_media()
 {
-	console.log("crop time!");
-	let crop_rect = $(".staff-crop-overlay")[0].getBoundingClientRect();
-	let media_rect = $("img.cropping")[0].getBoundingClientRect();
-	
-	console.log(crop_rect);
-	console.log(media_rect);
-	
-	// Crop left side of this many columns of pixels
-	let crop_left = media_rect.x - crop_rect.x;
-	// Crop top side
-	let crop_top = media_rect.x - crop_rect.y;
-	// Cropped Width
-	let crop_width = crop_rect.width;
-	let crop_height = crop_rect.height;
-	
-	$("img.cropping").parent().css({"width": crop_width, "height": crop_height, "z-index": 999});
-	$("img.cropping").css({"position": "relative", "top": -1 * crop_top, "left": crop_left, "max-width": "initial", "width": "min-content", "flex": "0 0 min-content", "z-index": 1});
-	
-	$("img.cropping").addClass("cropped").removeClass("cropping");
-	$(".staff-crop-overlay").remove();
-	
+    console.log("crop time!");
+    let crop_rect = $(".staff-crop-overlay")[0].getBoundingClientRect();
+    let media_rect = $("img.cropping")[0].getBoundingClientRect();
+
+    console.log(crop_rect);
+    console.log(media_rect);
+
+    // Crop left side of this many columns of pixels
+    let crop_left = media_rect.x - crop_rect.x;
+    // Crop top side
+    let crop_top = media_rect.x - crop_rect.y;
+    // Cropped Width
+    let crop_width = crop_rect.width;
+    let crop_height = crop_rect.height;
+
+    $("img.cropping").parent().css({"width": crop_width, "height": crop_height, "z-index": 999});
+    $("img.cropping").css({"position": "relative", "top": -1 * crop_top, "left": crop_left, "max-width": "initial", "width": "min-content", "flex": "0 0 min-content", "z-index": 1});
+
+    $("img.cropping").addClass("cropped").removeClass("cropping");
+    $(".staff-crop-overlay").remove();
+
 }
 </script>
 {% endblock %}
@@ -248,13 +248,13 @@ Basic screenshot. No arguments. Assumes ZZT image.</div>
 {% am 'test-small-image.png' 'nonzzt' %}
 <hr>
 
-<div class="example-tag">Basic screenshot. Marked as nonzzt. With caption.<br>
+<div class="example-tag">Basic screenshot. Marked as nonzzt. With caption that uses html.<br>
 {% verbatim %}{% am 'test-small-image.png' 'nonzzt' cap='Careful this doesnt impact <span class="ega-blue">the image</span> width!' %}{% endverbatim %}</div>
 {% am 'test-small-image.png' 'nonzzt' cap='Careful this doesnt impact <span class="ega-blue">the image</span> width!' %}
 <hr>
 
 <div class="example-tag">ZZT Screenshot. With caption. For followups<br>
-{% verbatim %}{% am 'test-zzt-screenshot-1.png' cap='This is screen 1' %}{% endverbatim %}<br>
+{% verbatim %}{% am 'test-zzt-screenshot-1.png' cap='This is screen 1' %}{% endverbatim %}</div>
 {% am 'test-zzt-screenshot-1.png' cap='This is screen 1' %}
 <hr>
 
@@ -264,7 +264,7 @@ Basic screenshot. No arguments. Assumes ZZT image.</div>
 <hr>
 
 <div class="example-tag">ZZT Screenshot. Crop and caption. Yellow top-left<br>
-{% verbatim %}{% am 'test-zzt-screenshot-1.png' crop='49,18,11,6' cap='Icky bug alert!' %}<br>
+{% verbatim %}{% am 'test-zzt-screenshot-1.png' crop='49,18,11,6' cap='Icky bug alert!' %}</div>
 {% am 'test-zzt-screenshot-1.png' crop='1,18,13,8' cap='Centipedes are known for being long. As is this lengthy caption that is quite overkill if you ask me.' %}{% endverbatim %}</div>
 {% am 'test-zzt-screenshot-1.png' crop='49,18,11,6' cap='Icky bug alert!' %}
 {% am 'test-zzt-screenshot-1.png' crop='1,18,13,8' cap='Centipedes are known for being long. As is this lengthy caption that is quite overkill if you ask me.' %}
@@ -306,12 +306,12 @@ Basic screenshot. No arguments. Assumes ZZT image.</div>
 <p>Manual HTML for testing. Goal: Crop this image to the blue structure in Bug Maze.</p>
 
 <div class="" style="border:5px solid #000;width:160px;height:140px;">
-	<img src="/static/dev/test-zzt-screenshot-1.png" style="object-fit:none;object-position:32px 56px;width:100%;height:100%;">
+    <img src="/static/dev/test-zzt-screenshot-1.png" style="object-fit:none;object-position:32px 56px;width:100%;height:100%;">
 </div>
 
 <br><br>
 <div id="fwee-wrapper">
-	<img src="/static/dev/test-zzt-screenshot-1.png" id="fwee-image">
+    <img src="/static/dev/test-zzt-screenshot-1.png" id="fwee-image">
 </div>
 
 <p>Fin.</p>
