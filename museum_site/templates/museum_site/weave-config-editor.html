@@ -158,6 +158,8 @@ var WORKING_APPEARANCE = {"fg": "White", "bg": "Black", "char": "0"};
 let LOADING_DATA = {"imported_counters": 0, "imported_flags": 0, "update_heights": true};
 
 // This is easier than modifying the widgets
+let lowercase_colors = ["black", "dkblue", "dkgreen", "dkcyan", "dkred", "dkpurple", "brown", "gray", "dkgray", "blue", "green", "cyan", "red", "purple", "yellow", "white"];
+
 let museum_color_to_weave_color = {
     "blue": "Blue", "green": "Green", "cyan": "Cyan", "red": "Red", "purple": "Purple", "yellow": "Yellow", "white": "White", "darkgray": "DkGray", "black": "Black", "darkblue": "DkBlue", "darkgreen": "DkGreen", "darkcyan": "DkCyan", "darkred": "DkRed", "darkpurple": "DkPurple", "darkyellow": "Brown", "gray": "Gray",
 };
@@ -165,6 +167,17 @@ let museum_color_to_weave_color = {
 let weave_color_to_museum_color = {
     "blue": "Blue", "green": "Green", "cyan": "Cyan", "red": "Red", "purple": "Purple", "yellow": "Yellow", "white": "White", "DkGray": "darkgray", "black": "Black", "dkBlue": "darkblue", "DkGreen": "darkgreen", "DkCyan": "darkcyan", "DkRed": "darkred", "DkPurple": "darkpurple", "Brown": "darkyellow", "Gray": "gray"
 };
+
+let weave_color_to_int = {
+    "Blue": 9, "Green": 10, "Cyan": 11, "Red": 12, "Purple": 13, "Yellow": 14, "White": 15, "DkGray": 8,
+    "Black": 0, "DkBlue": 1, "DkGreen": 2, "DkCyan": 3, "DkRed": 4, "DkPurple": 5, "Brown": 6, "Gray": 7,
+    "-": 0, // For theme.bg.sidebar
+}
+
+let int_to_weave_color = {
+    0: "Black", 1: "DkBlue", 2: "DkGreen", 3: "DkCyan", 4: "DkRed", 5: "DkPurple", 6: "Brown", 7: "Gray",
+    8: "DkGray", 9: "Blue", 10: "Green", 11: "Cyan", 12: "Red", 13: "Purple", 14: "Yellow", 15: "White",
+}
 
 var weave_cfg_handler = null;
 var w_cfg = {};
@@ -181,7 +194,6 @@ function handle_uploaded_file(file, ext)
         var arrayBuffer = this.result,
         array = new Uint8Array(arrayBuffer),
         binaryString = String.fromCharCode.apply(null, array);
-        handler.scores = [];
         handler.bytes = array;
         handler.parse_bytes();
         $("input[name=filename]").val(working_filename)
@@ -192,10 +204,15 @@ function handle_uploaded_file(file, ext)
 
 function parse_uploaded_config(encoded_text)
 {
+    console.log(encoded_text.slice(0,100));
+    encoded_text = encoded_text.replaceAll("\r\n", "\n");
+    encoded_text = encoded_text.replaceAll("\r", "\n");
     let lines = encoded_text.split("\n");
+    console.log("ENCODED?", encoded_text);
     for (let idx=0; idx < lines.length; idx++)
     {
         let line = lines[idx].trim();
+        console.log("LINE", line);
         if (line == "")
             continue;
         if (line.startsWith("#"))
@@ -220,6 +237,22 @@ function parse_uploaded_config(encoded_text)
         // Normalize True/true/TRUE
         if (config_raw_value.toUpperCase() == "TRUE" || config_raw_value.toUpperCase() == "FALSE")
             value = value.toUpperCase()
+
+        // Normalize Colors
+        let lc = value.toLowerCase()
+        console.log("LC", lc);
+        if (lowercase_colors.indexOf(lc) != -1)
+        {
+            if (lc.startsWith("dk"))
+            {
+                value = "Dk" + lc.slice(2, 3).toUpperCase() + lc.slice(3);
+                console.log("NEW VAL", value);
+            }
+            else
+            {
+                value = lc.slice(0, 1).toUpperCase() + lc.slice(1);
+            }
+        }
 
         // Redirect special config-keys...
         // Only escape the *. The dots are escaped in set_config_setting
@@ -258,6 +291,7 @@ function set_config_setting(config_key, value)
     {
         return set_world_flag(value);
     }
+
     if (config_key == "tiger.p2" || config_key == "spinninggun.p2")
     {
         if (value == "-")
@@ -283,10 +317,21 @@ function set_config_setting(config_key, value)
         $("input[name=keybind-text-" + input_num + "]").val(key_text);
     }
 
-    if (config_key.startsWith("XYZinput."))
+    if (config_key.startsWith("sidebar."))
     {
-        set_custom_sidebar_counter(config_key, value);
+        return set_custom_sidebar_counter(config_key, value);
     }
+
+    if (config_key == "theme.bg.sidebar")
+    {
+        return decode_theme_bg_sidebar_value(value);
+    }
+
+    /*
+    if (key == "theme.bg.sidebar.line")
+            continue;
+        if (key == "theme.bg.sidebar.color")
+    */
 
     let widget_name = config_key.replaceAll(".", "\\.");
     // Default
@@ -330,46 +375,77 @@ function set_world_flag(value)
 
 function set_custom_sidebar_counter(config_key, value)
 {
-    console.log("CSC", config_key, value);
+    //console.log("CSC", config_key, value);
+    value = value.slice(1, -1);
+    // Extract row number, icon, text
+    let row = config_key.replace("sidebar.", "").replace(".counter", "");
+    let icon = value.slice(0, value.indexOf(","));
+    let text = value.slice(value.indexOf(",") + 1).slice(1, -1);
+    console.log("ROW", row, "|ICON", icon, "|TEXT", text, "|VALUE", value);
+
+    $("input[name=sidebar\\." + row + "\\.counter]").val(text);
+    $("select[name=select-element-icon][data-row=" + row + "].csc").val(icon);
+    return true;
 }
 
-function download_score_table()
+function decode_theme_bg_sidebar_value(value)
 {
-    let new_scores = []
-    for (let idx = 0; idx < $("input[name=name]").length; idx++)
+    int_value = parseInt(value);
+    if (! Number.isInteger(parseInt(value))) // That's a string there son
     {
-        new_scores.push({"name_len": $("input[name=name]")[idx].value.length, "name": $("input[name=name]")[idx].value, "score": $("input[name=score]")[idx].value});
+        console.log("We got a string!", value);
+        $("select[name=theme\\.bg\\.sidebar\\.color]").val(value);
+        $("select[name=theme\\.bg\\.sidebar\\.line]").val("-");
+        return true;
     }
+    int_value = (int_value % 256) // Multiple people have used 256 fsr?
+    let sidebar_color = int_to_weave_color[int_value % 16];
+    let line_color = int_to_weave_color[Math.floor(int_value / 16)];
 
-    let buffer = new ArrayBuffer(1590);
+    $("select[name=theme\\.bg\\.sidebar\\.color]").val(sidebar_color);
+    $("select[name=theme\\.bg\\.sidebar\\.line]").val(line_color);
+}
+
+function download_config()
+{
+    dump_config();
+    let raw = $("#weave-cfg-raw").val();
+    let buffer = new ArrayBuffer(raw.length);
     let view = new Uint8Array(buffer);
-    let pos = 0;
+    let encoder = new TextEncoder();
+    encoder.encodeInto(raw, view);
+    console.log("Ok?")
+    console.log(view);
 
-    for (let idx = 0; idx < new_scores.length; idx++)
+    let dl = new Blob([view]);
+    let url = URL.createObjectURL(dl)
+    let dl_link = document.createElement("a");
+    dl_link.href = url
+    dl_link.download = $("input[name=filename]").val() || "UNTITLED.CFG";
+    dl_link.click();
+
+    /*
+    let pos = 0;
+    let raw = $("#weave-cfg-raw").val();
+    let buffer = new ArrayBuffer(raw.length);
+    let view = new Uint8Array(buffer);
+
+    for (let idx = 0; idx < raw.length; idx++)
     {
-        view[pos] = new_scores[idx].name_len;
-        pos++;
-        for (let i = 0; i < 50; i++)
-        {
-            let name_char = new_scores[idx].name[i];
-            if (! name_char)
-                view[pos] = 0;
-            else
-                view[pos] = name_char.charCodeAt(0);
-            pos++;
-        }
-        view[pos] = new_scores[idx].score % 256;
-        pos++;
-        view[pos] = Math.floor(new_scores[idx].score / 256);
+        view[pos] = raw[idx];
+        console.log("RAW", raw[idx]);
         pos++;
     }
 
+    console.log(view);*/
+
+    /*
     let dl = new Blob([buffer]);
     let url = URL.createObjectURL(dl)
     let dl_link = document.createElement("a");
     dl_link.href = url
     dl_link.download = $("input[name=filename]").val() || "BLANK.HI";
-    dl_link.click();
+    dl_link.click();*/
 }
 
 
@@ -383,8 +459,8 @@ function write_section_elements()
 
         let val;
         output += "## " + name + "\n";
-        output += make_config_line_element(row, "input[name=" + name + "\\.fg]", true);
-        output += make_config_line_element(row, "input[name=" + name + "\\.bg]", true);
+        output += make_config_line_element(row, "select[name=" + name + "\\.fg]", true);
+        output += make_config_line_element(row, "select[name=" + name + "\\.bg]", true);
         output += make_config_line_element(row, "input[name=" + name + "\\.char]");
         output += make_config_line_element(row, "input[name=" + name + "\\.cycle]");
         output += make_config_line_element(row, "select[name=" + name + "\\.canshoot]");
@@ -394,8 +470,10 @@ function write_section_elements()
         output += make_config_line_element(row, "select[name=" + name + "\\.seedark]");
 
         output += make_config_line_element(row, "input[name=" + name + "\\.p1]");
+        output += make_config_line_element(row, "select[name=" + name + "\\.p1]");
         output += make_config_line_element(row, "input[name=" + name + "\\.p2]");
         output += make_config_line_element(row, "input[name=" + name + "\\.p3]");
+        output += make_config_line_element(row, "select[name=" + name + "\\.p3]");
         output += make_config_line_element(row, "input[name=" + name + "\\.scorevalue]");
 
         // Empty-string key for foo.msg and foo.snd
@@ -463,9 +541,16 @@ function write_section_elements()
         }
         else if (name == "tiger" || name == "spinninggun")
         {
-            let rate = parseInt($("input[name=" + name + "\\.rate]").val());
-            rate += parseInt($("select[name=" + name + "\\.projectile]").val());
-            output += name + '.p2 = ' + rate + '\n';
+            let rate = $("input[name=" + name + "\\.rate]").val();
+            if (rate == "-") // A firing rate must be set to care about projectile
+                continue;
+
+            rate = parseInt(rate);
+            proj = parseInt($("select[name=" + name + "\\.projectile]").val());
+
+            console.log(name, rate, proj);
+            let composite = rate + proj;
+            output += name + '.p2 = ' + composite + '\n';
         }
     }
     return output;
@@ -541,7 +626,7 @@ function write_section_key_binds_custom()
         output += 'input.' + (b+1) + '.keybind = "' + binds[b].key.toUpperCase() + ',\''+ binds[b].text + '\'"\n';
         else
             output += 'input.' + (b+1) + '.keybind = "' + binds[b].key.toUpperCase() + '"\n';
-        output += 'input.' + (b+1) + '.siderbar.row = "' + binds[b].row + '"\n';
+        output += 'input.' + (b+1) + '.sidebar.row = "' + binds[b].row + '"\n';
         output += 'input.' + (b+1) + '.label = "' + binds[b].label + '"\n';
     }
 
@@ -557,10 +642,10 @@ function write_section_sidebar_standard()
     {
         let counter = counters[i];
         let v = $("input[name=counter\\." + counter + "]").val();
-        let dv = $("input[name=counter\\." + counter + "]").attr("placeholder");
+        //let dv = $("input[name=counter\\." + counter + "]").attr("placeholder");
 
         // Record non-defaults
-        if (v != dv)
+        if (v != "-")
         {
             output += 'counter.' + counter + ' = "' + v + '"\n';
         }
@@ -606,7 +691,7 @@ function write_section_palette()
     for (let i = 0; i < palette_entries.length; i++)
     {
         let val = $(palette_entries[i]).val();
-        if (val)
+        if (val && (val != "-"))
             output += $(palette_entries[i]).attr("name") + " = " + val + "\n";
     }
     return output;
@@ -614,11 +699,43 @@ function write_section_palette()
 
 function write_standard_section(section_name)
 {
+    console.log("Writing section", section_name);
     let output = "## " + section_name.toUpperCase() + "\n";
     let entries = $("#cfg-" + section_name).find("input, select");
     for (let i = 0; i < entries.length; i++)
     {
         let val = $(entries[i]).val();
+        let key = $(entries[i]).attr("name");
+
+        // Handle numbers with -1 as an option
+        if (key == "other.graceperiod" || key == "other.highscores")
+        {
+            if (val == -1)
+                val = "-";
+        }
+
+        // Handle theme sidebar
+        if (key == "theme.bg.sidebar.line")
+            continue;
+        if (key == "theme.bg.sidebar.color")
+        {
+            let line = $("select[name=theme\\.bg\\.sidebar\\.line]").val();
+
+            // If both are "-" do nothing.
+            if (line == "-" && val == "-")
+                continue;
+
+            let sidebar_color = weave_color_to_int[val];
+            let line_color = weave_color_to_int[line];
+            console.log("SIDEBAR", val, "LINE", line);
+            console.log("SIDEBAR COLOR", sidebar_color, "LINE COLOR", line_color);
+
+            let out = sidebar_color + (line_color * 16);
+            output += "theme.bg.sidebar = " + out + "\n";
+            continue;
+        }
+
+
         if (val != "-")
         {
             if ($(entries[i]).data("quoted"))
@@ -818,6 +935,7 @@ function update_sidebar_preview()
 $(document).ready(function (){
     $("#dbg-remove-comments").click(debug_remove_comments);
     $("input[name=button-show-config]").click(dump_config);
+    $("input[name=button-config-download]").click(download_config);
     $(".button-appearance").click(open_appearance_modal);
     $(".appearance-modal-close").click(close_appearance_modal);
     $(".appearance-modal-apply").click(apply_appearance_modal);

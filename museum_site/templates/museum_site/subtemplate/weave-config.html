@@ -22,6 +22,11 @@
             <li><span class="keyword"><i>Blank</i></span>: Element will spawn with its default cycle.</li>
         </ul>
     </li>
+    <li>
+        <b>Spinningguns and Tigers</b>
+        <ul>
+            <li>Setting Projectile to <span class="keyword">STARS</span> requires a firing rate to be set as well as ZZT combines both settings into one value. The default firing rate for both elements is <span class="keyword">4</span>.</li>
+        </ul>
 </ul>
 
 Set a message to empty string to disable. Set a message to "-" to use default.
@@ -32,8 +37,8 @@ Set a message to empty string to disable. Set a message to "-" to use default.
         <th class="c">{{element_name|title}}</th>
         <td class="weave-appearance">
             <label><div style="border:1px solid var(--border-color)">{% char element.char.value|default:65 %}</div><button type="button" class="button-appearance">Pick</button></label>
-            <label>FG <input name="{{element_name}}.fg" value="{% if element.fg == None %}-{% else %}{{element.fg}}{% endif %}"></label>
-            <label>BG <input name="{{element_name}}.bg" value="{% if element.bg == None %}-{% else %}{{element.bg}}{% endif %}"></label>
+            <label>FG <select name="{{element_name}}.fg" data-quoted="true">{{select_color_options}}</select></label>
+            <label>BG <select name="{{element_name}}.bg" data-quoted="true">{{select_color_options}}</select></label>
             <label>Char <input name="{{element_name}}.char" value="{% if element.char == None %}-{% else %}{{element.char}}{% endif %}"></label>
         </td>
         <td>
@@ -56,7 +61,7 @@ Set a message to empty string to disable. Set a message to "-" to use default.
                 </label>
                 {% for p in element.specific_properties %}
                 <label>{{p.text|title}} {% if not p.options %}<input name="{{element_name}}.{{p.cfg_prop}}" value="-" type="{{p.kind|default:'text'}}">{% else %}
-                <select name="{{element_name}}.{{p.select_name}}">
+                <select name="{{element_name}}.{{p.cfg_prop}}">
                     {% for v, k in p.options %}<option value="{{v}}">{{k}}</option>
                     {% endfor %}</select>
                 {% endif %}
@@ -65,10 +70,10 @@ Set a message to empty string to disable. Set a message to "-" to use default.
             </div>
         </td>
         <td>{% for k, v in element.messages.items %}
-            <label>{{k|title}} <input value="-" name="{{element_name}}.msg{% if k %}.{{k}}{% endif %}" placeholder="{{v}}"></label>
+            <label>{{k|title|default:'Message'}} <input value="-" name="{{element_name}}.msg{% if k %}.{{k}}{% endif %}" placeholder="{{v}}"></label>
         {% endfor %}</td>
         <td>{% for k, v in element.sounds.items %}
-            <label>{{k|title}} <input value="-" name="{{element_name}}.snd{% if k %}.{{k}}{% endif %}" placeholder="{{v}}"></label>
+            <label>{{k|title|default:'Sound'}} <input value="-" name="{{element_name}}.snd{% if k %}.{{k}}{% endif %}" placeholder="{{v}}"></label>
         {% endfor %}</td>
     </tr>
     {% endfor %}
@@ -176,13 +181,15 @@ keys.cheat.bind = "?"
     <tr><th>Row</th><th>Text/Counter</th><th>Icon</th><th>Row</th><th>Text/Counter</th><th>Icon</th></tr>
     {% for l,r  in sequence_csc %}
     <tr>
-        <th>{{l}}</th><td><input name="csc" data-row="{{l}}"></td><td><select name="select-element-icon">
+        <th>{{l}}</th><td><input name="sidebar.{{l}}.counter" data-row="{{l}}"></td><td><select name="select-element-icon" class="csc" data-row="{{l}}">
             <option value="-">-</option>
+            <option value="-1">No Icon</option>
             {% for k, v in weave_config.ELEMENT_IDS.items %}<option value="{{v}}">{{k|title}}</option>
             {% endfor %}
         </select></td>
-        <th>{{r}}</th><td><input name="csc" data-row="{{r}}"></td><td><select name="select-element-icon">
+        <th>{{r}}</th><td><input name="sidebar.{{r}}.counter" data-row="{{r}}"></td><td><select name="select-element-icon" class="csc" data-row="{{r}}">
             <option value="-">-</option>
+            <option value="-1">No Icon</option>
             {% for k, v in weave_config.ELEMENT_IDS.items %}<option value="{{v}}">{{k|title}}</option>
             {% endfor %}
         </select></td>
@@ -286,7 +293,7 @@ keys.cheat.bind = "?"
 </div>
 
 <h2 id="palette">Palette</h2>
-<p><b>Under construction.</b> A better UI for showing and editing the colors of a custom palette is on the to do list. Data in these inputs will be written as-is to the finished configuration.</p>
+<p><b>Under construction.</b> A better UI for showing and editing the colors of a custom palette is on the to do list. Data in these inputs will be written <b>as-is</b> to the finished configuration regardless of validity.</p>
 pal.black = [ 0, 0, 0 ]
 pal.dkblue = [ 0, 0, 42 ]
 pal.dkgreen = [ 0, 42, 0 ]
@@ -316,7 +323,10 @@ pal.white = [ 63, 63, 63 ]
     <tr><th>Blinking</th><td><select name="theme.blinking" class="ynb">{{select_ynb}}</select></td></tr>
     <tr><th>BG Alt 1</th><td><select name="theme.bg.alt1" data-quoted="true">{{select_color_options}}</select></td></tr>
     <tr><th>BG Alt 2</th><td><select name="theme.bg.alt2" data-quoted="true">{{select_color_options}}</select></td></tr>
-    <tr><th>BG Sidebar</th><td><select name="theme.bg.sidebar" data-quoted="true">{{select_color_options}}</select></td></tr>
+    <tr><th>BG Sidebar</th><td><select name="theme.bg.sidebar.color">{{select_color_options}}</select></td></tr>
+    <tr><th>Sidebar Line</th><td><select name="theme.bg.sidebar.line">
+        {{select_color_options}}
+        </select></td></tr>
     <tr><th>FG Alt</th><td><select name="theme.fg.alt" data-quoted="true">{{select_color_options}}</select></td></tr>
     <tr><th>FG Special</th><td><select name="theme.fg.special" data-quoted="true">{{select_color_options}}</select></td></tr>
     <tr><th>FG Text 1</th><td><select name="theme.fg.text1" data-quoted="true">{{select_color_options}}</select></td></tr>
@@ -357,5 +367,3 @@ pal.white = [ 63, 63, 63 ]
     <tr><th>TODO:Strict Windows</th><td><select name="other.strictwindow" class="ynb">{{select_ynb}}</select></td></tr>
     <tr><th>Strict Lock</th><td><select name="other.strictlock" class="ynb">{{select_ynb}}</select></td></tr>
 </table>
-
-<input name="theme.pause.msg" maxlength="12">
