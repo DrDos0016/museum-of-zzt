@@ -61,7 +61,7 @@ export class Weave_CFG_Handler extends Text_Handler
         if (this.config && this.config.renderer.encoding == "ascii-mapping")
         {
             console.log("APPLYING ASCII MAPPING");
-            this.encoded_text = Array.from(this.bytes.slice(this.pos, this.pos+this.bytes.byteLength)).map((x) => ASCII[x]).join("").replaceAll("♪◙", "\r\n").replaceAll("○", "\t");
+            this.encoded_text = Array.from(this.bytes.slice(this.pos, this.pos+this.bytes.byteLength)).map((x) => ASCII[x]).join("").replaceAll("♪◙", "\r\n").replaceAll("○", "\t").replaceAll("◙", "\r");
             this.last_encoding = this.config.renderer.encoding;
         }
         else
