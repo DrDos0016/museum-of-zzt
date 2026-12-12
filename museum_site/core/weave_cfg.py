@@ -135,10 +135,6 @@ class Weave_Config():
             {"cfg_prop": "p1", "text": "Speed"},
             {"cfg_prop": "p2", "text": "Starting Phase (0-5)"},
         ],
-        "empty": [
-            {"cfg_prop": "p1", "text": ""},
-            {"cfg_prop": "p3", "text": "Element Below", "options": [("-", "-")] + [(v, k.title()) for k,v in ELEMENT_IDS.items()]},
-        ],
         "energizer": [
             {"cfg_prop": "p1", "text": "Energized Given"},
             {"cfg_prop": "p3", "text": "Element Below", "options": [("-", "-")] + [(v, k.title()) for k,v in ELEMENT_IDS.items()]},
@@ -206,7 +202,7 @@ class Weave_Config():
         "torch": [
             {"cfg_prop": "p1", "text": "Torches Given"},
             {"cfg_prop": "p2", "text": "Wick Given"},
-            {"cfg_prop": "p3", "text": "Element Below", "options": [(v, k.title()) for k, v in ELEMENT_IDS.items()]},
+            {"cfg_prop": "p3", "text": "Element Below", "options": [("-", "-")] + [(v, k.title()) for k,v in ELEMENT_IDS.items()]}
         ],
         "tiger": [
             {"cfg_prop": "scorevalue", "text": "Score Value"},
