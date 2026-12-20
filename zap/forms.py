@@ -216,8 +216,9 @@ class ZAP_Media_Upload_Form(forms.Form):
 
     def process(self, request):
         self.uploaded_file_names = []
-        for k in request.FILES:
-            uploaded_file_name = zap_upload_file(request.FILES[k], self.cleaned_data.get("uploaded_file_name"), self.cleaned_data.get("optimize_png"), self.cleaned_data.get("crop_zzt"))
+        uploads = request.FILES.getlist("user_upload")
+        for upload in uploads:
+            uploaded_file_name = zap_upload_file(upload, self.cleaned_data.get("uploaded_file_name"), self.cleaned_data.get("optimize_png"), self.cleaned_data.get("crop_zzt"))
             self.uploaded_file_names.append(uploaded_file_name)
 
 

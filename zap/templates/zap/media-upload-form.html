@@ -4,6 +4,15 @@
 
 {% block scripts %}
 <script src="/static/js/museum-forms.js?{{BOOT_TS}}"></script>
+<script type="module">
+import { Uploader, handle_uploaded_media } from "/static/js/uploader/uploader.js";
+
+
+
+$(document).ready(function (){
+    let uploader = new Uploader(".upload-area", handle_uploaded_media);
+});
+</script>
 {% endblock %}
 
 {% block zap_body %}
