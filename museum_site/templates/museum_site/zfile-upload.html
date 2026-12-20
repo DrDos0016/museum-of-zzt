@@ -5,6 +5,12 @@
 <script src="{% static 'js/upload.js' %}?{{BOOT_TS}}"></script>
 <script src="{% static 'js/jszip.min.js' %}?{{BOOT_TS}}"></script>
 <script src="{% static 'js/museum-forms.js' %}?{{BOOT_TS}}"></script>
+<script type="module">
+import { Uploader } from "/static/js/uploader/uploader.js";
+$(document).ready(function (){
+    let uploader = new Uploader(".upload-area", parse_zip_file);
+});
+</script>
 {% endblock %}
 
 {% block content %}

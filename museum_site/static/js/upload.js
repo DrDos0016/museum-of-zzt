@@ -58,5 +58,5 @@ function parse_zip_file(file)
 
         $(".upload-info").show();
     });
-
+    return true;
 }

@@ -150,7 +150,10 @@ var PROPERTIES = {
 }
 </script>
 
-<script>
+<script type="module">
+import { Uploader } from "/static/js/uploader/uploader.js";
+import { Weave_CFG_Handler } from "/static/js/file-viewer/modules/weave_cfg_handler.js";
+
 let MAX_COUNTERS = 114;
 let MAX_FLAGS = 99;
 var WORKING_APPEARANCE = {"fg": "White", "bg": "Black", "char": "0"};
@@ -183,17 +186,17 @@ var weave_cfg_handler = null;
 var w_cfg = {};
 var handler = null;
 var working_filename = "TEMPLATE.CFG"
-function handle_uploaded_file(file, ext)
+function handle_uploaded_file(file)
 {
-    console.log("Handling uploaded file?", file, ext);
+    console.log("Handling uploaded file?", file);
     working_filename = file.name;
     handler = weave_cfg_handler;
 
     let reader = new FileReader();
     reader.onload = function (){
-        var arrayBuffer = this.result,
-        array = new Uint8Array(arrayBuffer),
-        binaryString = String.fromCharCode.apply(null, array);
+        var arrayBuffer = this.result;
+        let array = new Uint8Array(arrayBuffer);
+        let binaryString = String.fromCharCode.apply(null, array);
         handler.bytes = array;
         handler.parse_bytes();
         $("input[name=filename]").val(working_filename)
@@ -390,15 +393,14 @@ function set_custom_sidebar_counter(config_key, value)
 
 function decode_theme_bg_sidebar_value(value)
 {
-    int_value = parseInt(value);
-    if (! Number.isInteger(parseInt(value))) // That's a string there son
+    let int_value = parseInt(value);
+    if (! Number.isInteger(parseInt(value)))
     {
         console.log("We got a string!", value);
         $("select[name=theme\\.bg\\.sidebar\\.color]").val(value);
         $("select[name=theme\\.bg\\.sidebar\\.line]").val("-");
         return true;
     }
-    int_value = (int_value % 256) // Multiple people have used 256 fsr?
     let sidebar_color = int_to_weave_color[int_value % 16];
     let line_color = int_to_weave_color[Math.floor(int_value / 16)];
 
@@ -423,29 +425,6 @@ function download_config()
     dl_link.href = url
     dl_link.download = $("input[name=filename]").val() || "UNTITLED.CFG";
     dl_link.click();
-
-    /*
-    let pos = 0;
-    let raw = $("#weave-cfg-raw").val();
-    let buffer = new ArrayBuffer(raw.length);
-    let view = new Uint8Array(buffer);
-
-    for (let idx = 0; idx < raw.length; idx++)
-    {
-        view[pos] = raw[idx];
-        console.log("RAW", raw[idx]);
-        pos++;
-    }
-
-    console.log(view);*/
-
-    /*
-    let dl = new Blob([buffer]);
-    let url = URL.createObjectURL(dl)
-    let dl_link = document.createElement("a");
-    dl_link.href = url
-    dl_link.download = $("input[name=filename]").val() || "BLANK.HI";
-    dl_link.click();*/
 }
 
 
@@ -933,6 +912,9 @@ function update_sidebar_preview()
 }
 
 $(document).ready(function (){
+    let uploader = new Uploader(".upload-area", handle_uploaded_file);
+    weave_cfg_handler = new Weave_CFG_Handler("NOFVPK", "", null, {});
+
     $("#dbg-remove-comments").click(debug_remove_comments);
     $("input[name=button-show-config]").click(dump_config);
     $("input[name=button-config-download]").click(download_config);
@@ -963,7 +945,6 @@ function debug_remove_comments()
     $("#weave-cfg-raw").val(uncommented);
 }
 </script>
-<script src="{% static 'js/file-viewer/weave-cfg-editor.js' %}?{{BOOT_TS}}" type="module"></script>
 <script src="{% static 'js/museum-forms.js' %}?{{BOOT_TS}}"></script>
 <script src="{% static 'js/change-ascii-char.js' %}?{{BOOT_TS}}"></script>
 {% endblock %}

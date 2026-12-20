@@ -7,7 +7,9 @@
 <script src="{% static 'js/museum-forms.js' %}?{{BOOT_TS}}"></script>
 <script src="/static/js/change-ascii-char.js?{{BOOT_TS}}"></script>
 {% for script in scripts %}<script src="{% static script %}?{{BOOT_TS}}"></script>{% endfor %}
-<script>
+<script type="module">
+import { Uploader, handle_uploaded_media } from "/static/js/uploader/uploader.js";
+
 var ctx = null;
 var volumes = {"24htg": "{{24htg_vol|default:'???'}}",}
 
@@ -32,6 +34,8 @@ function apply_form_shortcut(shortcut)
 }
 
 $(document).ready(function (){
+    let uploader = new Uploader(".upload-area", handle_uploaded_media);
+
     $("input[name=btn-clear-image]").click(function (){
         ctx = document.getElementById("thumb-canvas").getContext("2d");
         ctx.clearRect(0, 0, 987, 720);
@@ -55,6 +59,7 @@ $(document).ready(function (){
         let size = $("#id_text_size").val();
         let shadow_str = "";
         let font_size = "";
+        let sub_font_size = "";
 
         let SIZES = {
             "xl": {shadow_str: `7px 7px 0px var(--ega-dark${color})`, font_size: "210px", sub_font_size: "105px", sub_shadow_str: `3px 3px 0px var(--ega-gray)`},
@@ -66,7 +71,7 @@ $(document).ready(function (){
         shadow_str = SIZES[size].shadow_str;
         font_size = SIZES[size].font_size;
         sub_font_size = SIZES[size].sub_font_size;
-        sub_shadow_str = SIZES[size].sub_shadow_str;
+        let sub_shadow_str = SIZES[size].sub_shadow_str;
 
         let blob = null;
         ctx.clearRect(0, 0, 987, 720);

@@ -42,7 +42,10 @@
 </style>{% endblock %}
 
 {% block scripts %}
-<script>
+<script type="module">
+import { Uploader } from "/static/js/uploader/uploader.js";
+import { ZZT_High_Score_Handler, SZZT_High_Score_Handler } from "/static/js/file-viewer/modules/high_score_handler.js";
+
 var zzt_hs_handler = null;
 var szzt_hs_handler = null;
 var handler = null;
@@ -137,6 +140,10 @@ function max_named_scores() {
 };
 
 $(document).ready(function (){
+    let uploader = new Uploader(".upload-area", handle_uploaded_file);
+    zzt_hs_handler = new ZZT_High_Score_Handler("NOFVPK", "", null, {});
+    szzt_hs_handler = new SZZT_High_Score_Handler("NOFVPK", "", null, {});
+
     let scores = []; // Start blank
     while (scores.length < 30)
     {
@@ -165,7 +172,6 @@ $(document).ready(function (){
     });
 });
 </script>
-<script src="{% static 'js/file-viewer/high-score-editor.js' %}?{{BOOT_TS}}" type="module"></script>
 <script src="{% static 'js/museum-forms.js' %}?{{BOOT_TS}}"></script>
 {% endblock %}
 

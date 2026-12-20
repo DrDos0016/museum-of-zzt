@@ -5,7 +5,7 @@ import { Weave_CFG_Handler } from "./modules/weave_cfg_handler.js";
 function initialize()
 {
     console.log("INIT! W. CFG EDITOR")
-    weave_cfg_handler = new Weave_CFG_Handler("NOFVPK", "", null, {});
+    let weave_cfg_handler = new Weave_CFG_Handler("NOFVPK", "", null, {});
 }
 
 function from_hse()

@@ -5,6 +5,17 @@
 {% block scripts %}
 <script src="{% static 'js/museum-forms.js' %}?{{BOOT_TS}}"></script>
 {% for script in scripts %}<script src="{% static script %}?{{BOOT_TS}}"></script>{% endfor %}
+{% comment %}TODO: The uploader shouldn't be included 100% of the time like this. An if check stops it from constructing for now.{% endcomment %}
+<script type="module">
+import { Uploader, handle_uploaded_media } from "/static/js/uploader/uploader.js";
+$(document).ready(function (){
+    let uploader;
+    if ($(".upload-area").length != 0)
+    {
+        uploader = new Uploader(".upload-area", handle_uploaded_media);
+    }
+});
+</script>
 {% endblock %}
 
 {% block content %}
