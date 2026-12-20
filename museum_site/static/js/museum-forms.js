@@ -367,35 +367,6 @@ function add_tag(input_name, tag)
     }
 }
 
-function set_uploaded_zzt_file(file)
-{
-    $(".file-list-header .file-name").html(file.name);
-    $(".file-list-header .file-size").html(filesize_format(file.size));
-}
-
-function set_uploaded_image(file)
-{
-    $(".upload-area").css("height", "20px");
-
-    let max_files = parseInt($(".upload-area").data("slots"));
-
-    // Find an empty slot
-    let preview;
-    for (let i=0; i < max_files; i++)
-    {
-        let suffix = ""
-        if (i > 0)
-         suffix = "-" + i;
-        preview = $("#uploaded-image-preview" + suffix)[0];
-        let occupied = (preview.src ? true : false);
-
-        if (! occupied)
-            break;
-    }
-
-    preview.src = URL.createObjectURL(file);
-}
-
 function uncheck(...selectors)
 {
     /* Uncheck input and remove `selected` class */
