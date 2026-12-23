@@ -631,11 +631,17 @@ def zeta_load(context):
     if zeta_config is None:
         return "{/* ERROR: Zeta Config is NONE */}"
     zfiles = context["zfiles"]
+    zeta_live = context["zeta_live"]
     request = context["request"]
 
     zeta_config.included_zfiles = []
-    for zfile in zfiles:
-        zeta_config.included_zfiles.append({"type": "zip", "url": zfile.download_url()})
+
+    # Add live edit URL or add requested files
+    if zeta_live:
+        zeta_config.included_zfiles.append({"type": "zip", "url": "/zeta-live/?pk={}&world={}&start={}".format(zfiles[0].pk, request.GET["world"], request.GET["start"])})
+    else:
+        for zfile in zfiles:
+            zeta_config.included_zfiles.append({"type": "zip", "url": zfile.download_url()})
 
     # Load starting values
     output = {

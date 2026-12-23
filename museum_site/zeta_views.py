@@ -44,6 +44,7 @@ class Zeta_Launcher_View(Museum_Base_Template_View):
         self.mode = request.GET.get("mode", "full")
         self.base_template = "museum_site/main.html" if (self.mode == "full") else "museum_site/play-popout.html"
         self.is_local_zfile = (self.key == "LOCAL")
+        self.live = request.GET.get("live", False)
         self.redirect_to = None
 
         self.additional_zfiles = request.GET.getlist("inc")
@@ -70,7 +71,7 @@ class Zeta_Launcher_View(Museum_Base_Template_View):
         use_player = self.get_player(zfiles[0])  # Get player to actually use
         if use_player == "itch":
             self.redirect_to = zfiles[0].itch_dl
-            return {} # No context to display for redirect
+            return {}  # No context to display for redirect
         self.template_name = "museum_site/play-" + use_player + ".html"
 
         zeta_config = None
@@ -107,6 +108,7 @@ class Zeta_Launcher_View(Museum_Base_Template_View):
         context["your_upload"] = your_upload
         context["zeta_config"] = zeta_config
         context["unpublished"] = True if zfiles[0].is_detail(DETAIL_UPLOADED) else False
+        context["zeta_live"] = self.live
 
         context["form"] = Zeta_Configuration_Form(self.request.GET) if self.request.GET else Zeta_Configuration_Form()
 
@@ -197,7 +199,7 @@ class Zeta_Launcher_View(Museum_Base_Template_View):
         # Determine play methods available and play method to use
         all_play_methods = list(play_methods.keys())
         compatible_players = []
-        unpublished = True if (zfile and zfile.is_detail(DETAIL_UPLOADED) )else False
+        unpublished = True if (zfile and zfile.is_detail(DETAIL_UPLOADED)) else False
 
         if "zeta" in all_play_methods and zfile and zfile.supports_zeta_player:
             compatible_players.append("zeta")
@@ -214,11 +216,6 @@ class Zeta_Launcher_View(Museum_Base_Template_View):
             if potential_player in compatible_players:
                 player = potential_player
                 break
-
-        # Populate options for any alternative players
-        #data["players"] = {}
-        #for option in compatible_players:
-        #    data["players"][option] = PLAY_METHODS[option]
 
         if player == "itch":  # Itch needs a redirect
             self.redirect_to = zfile.itch_dl.url
@@ -243,9 +240,6 @@ class Zeta_Launcher_View(Museum_Base_Template_View):
             else:
                 zeta_config = Zeta_Config.objects.get(pk=ZETA_ZZT32R)
                 zeta_config.fallback = True
-
-        #zeta_config.user_configure(self.request.GET) #  Update config with user requested options
-        #zeta_config.ingest_user_configuration(self.request.GET)
         return zeta_config
 
 
@@ -293,236 +287,6 @@ def play_zzt_online(request):
 
     context["meta_tags"] = Meta_Tag_Block(url=request.get_full_path(), title=context["title"], image="pages/play-zzt-online.png", description="Play ZZT in your browser! Includes the original ZZT saga, The Best of ZZT, and ZZT's Revenge ready to play, along with links to other recommended worlds.")
     return render(request, "museum_site/play-zzt-online.html", context)
-
-
-@rusty_key_check
-def zeta_launcher(request, key=None, components=["controls", "instructions", "credits", "advanced", "players"]):
-    data = {"title": "Zeta Launcher", "DETAIL_ANTIQUATED": DETAIL_ANTIQUATED}
-    data["components"] = {"controls": False, "instructions": False, "credits": False, "advanced": False, "players": False}
-    PLAY_METHODS = {"archive": {"name": "Archive.org - DosBox Embed"}, "zeta": {"name": "Zeta"}}
-
-    # Template rendering mode
-    # full - Extends "world.html", has a file header
-    # popout - Extends "play-popout.html", removes all site components
-    data["mode"] = request.GET.get("mode", "full")
-
-    if data["mode"] == "popout":
-        data["base"] = "museum_site/play-popout.html"
-        player = "zeta"
-    else:
-        data["base"] = "museum_site/main.html"
-        # Determine visible components
-        possible_components = ["controls", "instructions", "credits", "advanced", "players"]
-        for possible_component in possible_components:
-            data["components"][possible_component] = (possible_component in components)
-        # Show advanced settings if requested in URL
-        if request.GET.get("advanced"):
-            data["components"]["advanced"] = True
-        if data["components"]["advanced"]:
-            # data["charsets"] = CUSTOM_CHARSET_LIST
-            data["all_files"] = ZFile.objects.zeta_compatible().order_by("sort_title", "id").only("id", "title")
-
-    data["charset_override"] = request.GET.get("charset_override", "")
-    data["executable"] = request.GET.get("executable", "AUTO")
-    data["engine"] = data["executable"]
-    data["ZETA_EXECUTABLES"] = ZETA_EXECUTABLES
-
-    # Get files requested
-    if key and key != "LOCAL":
-        data["file"] = ZFile.objects.filter(key=key).first()
-        data["local"] = False
-    else:
-        data["file"] = None  # This will be the "prime" file
-        data["local"] = True
-
-    # Itch games get listed as an option
-    if data["file"].itch_dl:
-        PLAY_METHODS["itch"] = {"name": "Play On Itch.io - Leave Museum"}
-
-    data["file_ids"] = list(map(int, request.GET.getlist("file_id")))
-
-    if (data["file"] and data["file"].id not in data["file_ids"]):
-        data["file_ids"] = [data["file"].id] + data["file_ids"]
-
-    data["file_count"] = len(data["file_ids"])
-    data["included_files"] = []
-    for f in ZFile.objects.filter(pk__in=data["file_ids"]):
-        data["included_files"].append(f.download_url())
-        if data["file"] is None:
-            data["file"] = f
-
-    # Check for explicit flag/permissions
-    if data["file"] and data["file"].explicit:
-        check = explicit_redirect_check(request, data["file"].pk)
-        if check != "NO-REDIRECT":
-            return check
-
-    # Set the page title
-    if data["file"]:
-        data["title"] = data["file"].title + " - Play Online"
-
-    if len(data["included_files"]) == 1:  # Use the file ID for the SaveDB
-        data["zeta_database"] = f.id
-
-    if data["components"]["players"]:
-        # Find supported play methods
-        all_play_methods = list(PLAY_METHODS.keys())
-        compatible_players = []
-
-        if "zeta" in all_play_methods:
-            if data["file"] and data["file"].supports_zeta_player:
-                compatible_players.append("zeta")
-
-                # For unpublished worlds, assume yes but add a disclaimer
-                if data["file"].is_detail(DETAIL_UPLOADED):
-                    data["unpublished"] = True
-
-        if "archive" in all_play_methods:
-            if data["file"] and data["file"].archive_name:
-                compatible_players.append("archive")
-
-        if "itch" in all_play_methods:
-            compatible_players.append("itch")
-
-        # Is there a manually selected preferred player?
-        if (request.GET.get("player") and request.GET.get("player") in all_play_methods):
-            preferred_player = request.GET.get("player")
-        else:  # If not, use Zeta as the default player
-            preferred_player = "zeta"
-
-        # Does the preferred player support this file?
-        if preferred_player in compatible_players:
-            player = preferred_player
-        else:  # If not, force this hierarchy
-            if "zeta" in compatible_players:
-                player = "zeta"
-            elif "itch" in compatible_players:
-                player = "itch"
-            elif "archive" in compatible_players:
-                player = "archive"
-            else:
-                player = "none"
-
-        # Finalize the player
-        data["player"] = player
-
-        # Leave to Itch is needed
-        if player == "itch":
-            return redirect(data["file"].itch_dl.url)
-
-        # Populate options for any alternative players
-        data["players"] = {}
-        for option in compatible_players:
-            data["players"][option] = PLAY_METHODS[option]
-
-    # Get info for all Zeta configs if needed
-    if data["components"]["advanced"]:
-        data["config_list"] = Zeta_Config.objects.exclude(pk=ZETA_RESTRICTED).only("id", "name")
-
-    # Get Zeta Config for file
-    data["zeta_config"] = data["file"].zeta_config if data["file"] else None
-    if request.GET.get("zeta_config"):  # User override
-        data["zeta_config"] = Zeta_Config.objects.get(pk=int(request.GET["zeta_config"]))
-
-    # Override config with user requested options
-    if data["zeta_config"]:
-        data["zeta_config"].user_configure(request.GET)
-    else:
-        data["zeta_config"] = Zeta_Config.objects.get(pk=ZETA_ZZT32R)
-
-    # Extra work for custom fonts
-    if data["zeta_config"].name.startswith("Custom Font - "):
-        generic_font = ""
-        zip_file = zipfile.ZipFile(os.path.join(data["file"].phys_path()))
-        files = zip_file.namelist()
-        font_type = "NONE"
-        for f in files:
-            if f.lower().endswith(".com"):
-                generic_font = f
-                font_type = ".COM"
-            elif f.lower().endswith(".chr"):
-                generic_font = f
-                font_type = ".CHR"
-
-        if font_type == ".COM":
-            data["zeta_config"].commands = (data["zeta_config"].commands.replace("{font_file}", generic_font))  # Old config
-            data["zeta_config"].commands = (data["zeta_config"].commands.replace("{FONT_FILE}", generic_font))  # New config
-        elif font_type == ".CHR":
-            data["zeta_config"].commands = []
-            data["zeta_config"].engine = json.dumps({
-                "charset": generic_font,
-                "lock_charset": True,
-            })
-
-    # Extra work for custom EXE
-    if data["zeta_config"].name.startswith("Use Included EXE"):
-        generic_exe = ""
-        zip_file = zipfile.ZipFile(os.path.join(data["file"].phys_path()))
-        files = zip_file.namelist()
-        for f in files:
-            basename = os.path.basename(f)
-            if f.lower().endswith(".exe") and basename == f:
-                generic_exe = f
-            # Prioritize these two
-            if f.lower() in ["zzt.exe", "superz.exe"] or (f.lower().startswith("weave") and f.lower().endswith("exe")):
-                break
-        data["zeta_config"].commands = data["zeta_config"].commands.replace("{executable_file}", generic_exe) # Old config
-        data["zeta_config"].commands = data["zeta_config"].commands.replace("{EXECUTABLE}", generic_exe) # New config
-
-    # Extra work for SZZT to prevent DOS errors
-    if data["zeta_config"].name.startswith("Super ZZT v2.0"):
-        szzt_world = ""
-        zip_file = zipfile.ZipFile(os.path.join(data["file"].phys_path()))
-        files = zip_file.namelist()
-        for f in files:
-            basename = os.path.basename(f)
-            if f.lower().endswith(".szt") and basename == f:
-                szzt_world = f
-                break
-        data["zeta_config"].arguments = data["zeta_config"].arguments.replace("{SZZT_WORLD}", szzt_world)
-
-    # Override for "Live" Zeta edits
-    if request.GET.get("live"):
-        data["zeta_live"] = True
-        data["zeta_url"] = "/zeta-live?pk={}&world={}&start={}".format(data["file"].id, request.GET.get("world"), request.GET.get("start", 0))
-        data["zeta_config"].arguments = request.GET.get("world", "")
-    elif request.GET.get("discord"):
-        data["zeta_url"] = "/zeta-live?discord=1&world={}".format(request.GET.get("world"))
-
-    # Set default scale
-    data["zeta_player_scale"] = int(request.COOKIES.get("zeta_player_scale", 1))
-
-    # Adjust canvas size if Super ZZT
-    data["zeta_config"].base_width = 640
-    data["zeta_config"].base_height = 350
-
-    if data["file"] and data["file"].is_detail(DETAIL_SZZT):
-        data["zeta_config"].base_height = 400
-
-    if data["local"]:
-        player = "zeta_local"
-
-    # Is this lone ZFile yours and unpublished?
-    can_change_screenshot = False
-    if data["file_count"] == 1 and data["file"].is_detail(DETAIL_UPLOADED) and request.user.is_authenticated:
-        if data["file"].upload.user and data["file"].upload.user.pk == request.user.pk:
-            data["your_upload"] = True
-            can_change_screenshot = True
-
-    if data["file_count"] == 1 and request.user.is_staff:
-        can_change_screenshot = True
-
-    if request.method == "POST" and can_change_screenshot:
-        image = open_base64_image(request.POST.get("b64img"))
-        image = image.crop(IMAGE_CROP_PRESETS["ZZT"])
-        image_path = os.path.join(STATIC_PATH, "screenshots/{}/{}.png".format(data["file"].bucket(), data["file"].key))
-        image.save(image_path)
-        data["file"].has_preview_image = True
-        data["file"].save()
-        data["screenshot_updated"] = True
-
-    data["meta_tags"] = Meta_Tag_Block(url=request.get_full_path(), title=data["title"], author=", ".join(data["file"].related_list("authors")), image=data["file"].preview_url(), description="Play {} in your web browser.".format(data["file"].title))
-    return render(request, "museum_site/play_{}.html".format(player), data)
 
 
 def zeta_live(request):

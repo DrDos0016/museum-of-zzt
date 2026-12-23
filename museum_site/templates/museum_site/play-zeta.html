@@ -29,7 +29,6 @@ $(document).ready(function (){
         scale += ($(this).val() == "+") - ($(this).val() == "-");
         scale = Math.max(1, scale);
         scale = Math.min(2, scale);
-        console.log("SCALE IS NOW", scale);
         $("#zoom-out").attr("disabled", (scale <= 1))
         $("#zoom-in").attr("disabled", (scale >= 2))
         $("#zoom-value").html(scale);
@@ -72,10 +71,9 @@ $(document).ready(function (){
     ZetaLoad(zeta_config, function(zeta) {
         ZETA = zeta;
         ZETA.render.canvas.addEventListener("zetaResolutionChanged", e => {
-            console.log("Zeta resolution changed");
             base_w = e.detail.width;
             base_h = e.detail.height;
-            console.log("Resizing to", base_w, base_h, " scale", scale);
+            console.log("Resolution changed - resizing to", base_w, base_h, " scale", scale);
             set_zeta_canvas_size(base_w, base_h, scale);
         });
     });
