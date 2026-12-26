@@ -75,10 +75,10 @@ class ZAP_Post_Form(forms.Form):
     )
     hashtags = forms.CharField(required=False, help_text="Separate with comma. Prefix with `#` ie: `#zzt, #stream announcement`.")
 
-    media_1 = forms.CharField(required=False, help_text="Should begin with /static/...")
-    media_2 = forms.CharField(required=False, help_text="Should begin with /static/...")
-    media_3 = forms.CharField(required=False, help_text="Should begin with /static/...")
-    media_4 = forms.CharField(required=False, help_text="Should begin with /static/...")
+    media_1 = forms.CharField(required=False, help_text="Should begin with /static/... `#` will be replaced with media index. ")
+    media_2 = forms.CharField(required=False, help_text="Should begin with /static/... `#` will be replaced with media index. ")
+    media_3 = forms.CharField(required=False, help_text="Should begin with /static/... `#` will be replaced with media index. ")
+    media_4 = forms.CharField(required=False, help_text="Should begin with /static/... `#` will be replaced with media index. ")
 
     def smart_start(self, event=None):
         print("Smart start?")
@@ -139,15 +139,15 @@ class ZAP_Post_Form(forms.Form):
         p = Post()
         p.title = self.cleaned_data.get("title", self.cleaned_data.get("body", "Untitled Post")[:75] + "...")
         p.body = self.cleaned_data.get("body", "")
-        p.media_1 = self.cleaned_data.get("media_1", "")
-        p.media_2 = self.cleaned_data.get("media_2", "")
-        p.media_3 = self.cleaned_data.get("media_3", "")
-        p.media_4 = self.cleaned_data.get("media_4", "")
+        p.media_1 = self.cleaned_data.get("media_1", "").replace("#", "1")
+        p.media_2 = self.cleaned_data.get("media_2", "").replace("#", "2")
+        p.media_3 = self.cleaned_data.get("media_3", "").replace("#", "3")
+        p.media_4 = self.cleaned_data.get("media_4", "").replace("#", "4")
         p.tweet_id = post_responses["twitter"].data.get("id", 0) if "twitter" in accounts else 0
         p.mastodon_id = post_responses["mastodon"].get("id", 0) if "mastodon" in accounts else 0
         p.tumblr_id = post_responses["tumblr"].get("id", 0) if "tumblr" in accounts else 0
 
-        if "bluesky" in accounts:
+        if "bluesky" in accounts and (post_responses.get("bluesky")):
             bsky_id = "uri={};cid={};".format(post_responses["bluesky"].uri, post_responses["bluesky"].cid)
             p.bluesky_id = bsky_id
 
@@ -157,7 +157,7 @@ class ZAP_Post_Form(forms.Form):
 
     def upload_media(self, s, i):
         media_path = ""
-        field_value = self.cleaned_data.get("media_{}".format(i))
+        field_value = self.cleaned_data.get("media_{}".format(i)).replace("#", str(i))
         if not field_value or not field_value.startswith("/static/"):
             return
 
@@ -170,7 +170,7 @@ class ZAP_Post_Form(forms.Form):
     def check_media_exists(self):
         success = True
         for i in range(1, 5):  # Upload all media
-            field_value = self.cleaned_data.get("media_{}".format(i))
+            field_value = self.cleaned_data.get("media_{}".format(i)).replace("#", str(i))
             if field_value:
                 media_path = os.path.join(SITE_ROOT, "museum_site")
                 media_path += field_value
