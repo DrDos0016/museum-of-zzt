@@ -1,3 +1,39 @@
-<p>Scrolls of ZZT are hand-picked moments of some of the more iconic, interesting, humorous, or just plain weird bits of text to be found in various ZZT worlds. Consider these to be a "ZZT without any context" ...except all Scrolls have context provided with links to the file the line originates from, as well as a direct link to where in the file the line appears.</p>
+{% load zzt_tags %}
+<style>
+#scroll-nav
+{
+    justify-content:center;
+    border-top:1px solid var(--border-color);
+    border-bottom:1px solid var(--border-color);
+    font-weight:bold;
+}
 
-<p>Enjoy the inanity!</p>
+#scroll-nav a
+{
+    display:block;
+    flex:1;
+    text-align:center;
+}
+</style>
+
+<nav id="scroll-nav" class="flex-container">
+    <a href="{% url 'scroll_navigation' 'first' %}">First Scroll</a>
+    <a href="{% url 'scroll_navigation' 'random' %}">Random Scroll</a>
+    <a href="{% url 'scroll_navigation' 'latest' %}">Latest Scroll</a>
+</nav>
+
+{% scroll %}@Scrolls of ZZT
+Scrolls of ZZT are hand-picked moments of
+some of the more iconic, interesting,
+humorous, or just plain weird bits of
+text to be found in various ZZT worlds.
+
+Consider these to be a "ZZT without
+any context" ...except all Scrolls have
+context provided withlinks to the file the
+line originates from, as well as a direct
+link to where in the file the line
+appears.
+
+$Enjoy the inanity!
+{% endscroll %}

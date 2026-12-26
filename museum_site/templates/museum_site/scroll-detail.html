@@ -41,5 +41,8 @@
 
 {% if scroll.zfile %}
 <h2>Originating File</h2>
-{% model_block scroll.zfile %}{% endif %}
+{% model_block scroll.zfile %}{% else %}
+<h2>Origin</h2>
+<a href="{{scroll.source}}" target="_blank">External Source</a>
+{% endif %}
 {% endblock %}

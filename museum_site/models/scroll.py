@@ -1,3 +1,5 @@
+from urllib.parse import unquote
+
 from django.db import models
 from django.template.defaultfilters import slugify
 from django.urls import reverse
@@ -13,8 +15,8 @@ class Scroll(BaseModel):
     supported_views = ["list"]
     guide_word_values = {"id": "pk", "title": "title", "file": "zfile"}
     sorter = Scroll_Sorter
-    table_fields = ["Title", "File", "Source"]
-    cell_list = ["title", "zfile", "source"]
+    table_fields = ["#", "Title", "File", "Source"]
+    cell_list = ["pk", "title", "zfile", "source"]
 
     # Database
     objects = Base_Queryset.as_manager()
@@ -47,8 +49,6 @@ class Scroll(BaseModel):
         return "Scroll #{} ID:{}".format(self.pk, self.id)
 
     def get_absolute_url(self):
-        if self.source.startswith("https://") or self.source.startswith("http://"):
-            return self.source
         return reverse("scroll_view", kwargs={"pk":self.pk, "slug":slugify(self.title)})
 
     def preview_url(self):
@@ -106,7 +106,7 @@ class Scroll(BaseModel):
             raw_coords = coords.split(",")
             self.source = src + "#" + raw_coords[0] + "," + raw_coords[1]
         if self.source.startswith("/file/view/") and self.zfile_id == None:
-            key = self.source[11:].split("/")[0]
+            key = unquote(self.source[11:].split("/")[0])
             self.zfile = File.objects.filter(key=key).first()
 
         super().save(*args, **kwargs)
@@ -120,6 +120,9 @@ class Scroll(BaseModel):
             context["cells"].append(cell_fields)
         return context
 
+    def get_field_pk(self, view="list"):
+        return {"label": "", "value": "<a href='{}'>{}</a>".format(self.get_absolute_url(), self.pk), "safe": True}
+
     def get_field_title(self, view="list"):
         return {"label": "", "value": "<a href='{}'>{}</a>".format(self.get_absolute_url(), self.title), "safe": True}
 
@@ -127,7 +130,7 @@ class Scroll(BaseModel):
         if self.zfile:
             return {"label": "", "value": "<a href='{}'>{}</a>".format(self.zfile.get_absolute_url(), self.zfile.title), "safe": True}
         if self.source.startswith("http"):
-            return {"label": "", "value": "<a href='{}' target='_blank'><i>Non-Museum Hosted</i></a>".format(self.get_absolute_url()), "safe": True}
+            return {"label": "", "value": "<a href='{}' target='_blank'><i>Non-Museum Hosted</i></a>".format(self.source), "safe": True}
         return {"label": "", "value": "<i>Unknown</i>", "safe": True}
 
     def get_field_source(self, view="list"):
@@ -138,3 +141,9 @@ class Scroll(BaseModel):
             return self.zfile.title
         else:
             return "- No file -"
+
+    def get_author_list(self):
+        if self.zfile:
+            return self.zfile.related_list("authors")
+        else:
+            return ""
