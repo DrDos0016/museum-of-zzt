@@ -3,7 +3,7 @@
 {% load site_tags %}
 
 {% block style %}
-<link rel="stylesheet" type="text/css" href="{% static 'css/article.css' %}?{{BOOT_TS}}">
+<link rel="stylesheet" type="text/css" href="{% static article.css_path %}?{{BOOT_TS}}">
 {{article.css|safe}}
 {% endblock %}
 
@@ -13,17 +13,16 @@ var jump = "{{request.GET.jump|default:''}}";
 $(document).ready(function (){
     $("select[name=80col-font]").change(function (){
         var new_font = $(this).val();
-        console.log(new_font);
 
         if (new_font == "mono")
         {
-            $("#80col-content").removeClass("cp437");
-            $("#80col-content").addClass("mono");
+            $("article").removeClass("cp437");
+            $("article").addClass("mono");
         }
         else
         {
-            $("#80col-content").removeClass("mono");
-            $("#80col-content").addClass("cp437");
+            $("article").removeClass("mono");
+            $("article").addClass("cp437");
         }
     });
 
@@ -47,13 +46,13 @@ function jump_to(jump)
 </script>
 {% endblock %}
 
-{% block article_controls %}{% if article.schema == "80col" %}
+{% block article_controls %}{% if article.has_selectable_fonts %}
 <hr>
 <div id="article-controls">
     <label for="80col-font"><b>Document Font:</b>
     <select name="80col-font">
-        <option value="cp437">Classic - Preserves ASCII art</option>
-        <option value="mono">Modern - Preserves your eyes</option>
+        <option value="cp437"{% if article.schema == '80col' %} selected{% endif %}>Classic - Preserves ASCII art</option>
+        <option value="mono"{% if article.schema == 'text' %} selected{% endif %}>Modern - Preserves your eyes</option>
     </select>
     </label>
 </div>
