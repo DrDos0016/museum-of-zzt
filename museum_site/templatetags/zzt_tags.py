@@ -340,7 +340,7 @@ def szzt_img(*args, **kwargs):
 
 @register.inclusion_tag("museum_site/subtemplate/tag/article-media.html", takes_context=True)
 def am(context, media_filename, framing="", *args, **kwargs):
-    media_path = (context["article"].path if context.get("article") else "dev/")
+    media_path = (context["article"].path() if context.get("article") else "dev/")
     wrapper_style = ""
     i_style = ""
 
