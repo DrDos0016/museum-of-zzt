@@ -6,105 +6,7 @@
 {% load tz %}
 
 {% block style %}
-<style>
-.article-media
-{
-    border:6px ridge var(--ega-gray);
-    margin:14px auto 14px auto;
-    max-width:95vw;
-    overflow:auto;
-
-    &.rescaled { border:6px ridge var(--ega-purple); }
-
-    &.eng-zzt { width:640px; }
-    &.eng-nonzzt { width:fit-content; }
-
-    img {
-        display:block;
-        image-rendering:pixelated;
-        object-position:0px 0px;
-        width:100%;
-        height:100%;
-        overflow:auto;
-    }
-
-    &.nonzzt img
-    {
-        width:auto;
-        height:auto;
-    }
-
-    img.cropped
-    {
-        object-fit:none;
-    }
-}
-
-
-.media-caption
-{
-    background:var(--ega-gray);
-    font-family:cp437;
-    text-align:center;
-    padding:0.25ch 1ch 0.25ch 1ch;
-    border:6px ridge var(--border-color);
-    max-width:400px;
-    margin:7px auto 7px auto;
-    font-size:21px
-}
-
-.media-message
-{
-    background:var(--ega-black);
-    font-family:cp437;
-    text-align:center;
-    color:var(--ega-green);
-    width:fit-content;
-    margin:auto;
-    padding:0.25ch 1ch 0.25ch 1ch;
-    font-size:28px;
-    border:6px ridge var(--ega-gray);
-}
-
-.media-name
-{
-    background:var(--ega-darkblue);
-    font-family:cp437;
-    text-align:center;
-    color:var(--ega-yellow);
-    width:fit-content;
-    margin:auto;
-    padding:0.25ch 1ch 0.25ch 1ch;
-    min-width:200px;
-    font-size:21px;
-    border:6px ridge var(--ega-gray);
-}
-
-.lit-caption
-{
-    color:var(--ega-yellow);
-    background:var(--ega-black);
-}
-
-/* This page specifically */
-.example-tag { font-weight:bold;}
-
-/* Staff */
-.staff-crop-overlay
-{
-    display:block;
-    width:64px;
-    height:56px;
-    background-color:#00FFFF66;
-    position:relative;
-    top:0px;
-    left:0px;
-    outline:1px solid pink;
-    resize:both;
-    overflow:hidden;
-    max-width:750px;
-}
-</style>
+<link rel="stylesheet" type="text/css" href="{% static article_formatting_version_css_path %}?{{BOOT_TS}}">
 
 <style>
 /* This style block is meant for WIPs */
@@ -130,6 +32,11 @@
 {% block scripts %}
 <script>
 $(document).ready(function (){
+    crop_for_low_res();
+});
+
+function crop_for_low_res()
+{
     let vw = window.innerWidth;
     console.log("VW IS DETECTED AS", vw);
     let uncrop_cutoff = 300;
@@ -152,7 +59,7 @@ $(document).ready(function (){
             $(target).parent().addClass("rescaled");
         }
     }
-});
+}
 </script>
 
 <script>
@@ -215,6 +122,14 @@ function crop_media()
 {% block content %}
 <article class="{{article.category|slugify}}" data-article_id="{{article.id}}" data-article-slug="{{article.slug}}" data-schema="{{article.schema}}">
 <h1>Debug Article Revisions</h1>
+<div>
+<select name="v">
+    <option value="{{article_formatting_version_default}}">{{article_formatting_version_default}} (Default)</option>
+</select>
+<input type="submit" value="Apply">
+Current Formatting: <span class="mono">{{article_formatting_version_css_path}}</span><br>
+</div>
+<hr>
 
 <img src="/static/images/crop-overlay.png">
 <hr>
@@ -273,6 +188,11 @@ Basic screenshot. No arguments. Assumes ZZT image.</div>
 <div class="example-tag">ZZT screenshot. Crop and custom message.<br>
 {% verbatim %}{% am 'test-zzt-screenshot-2.png' crop='37,5,18,12' message='Ammunition - 5 shots per XYZZY!! 42 chars!' %}{% endverbatim %}</div>
 {% am 'test-zzt-screenshot-2.png' crop='37,5,18,12' message='Ammunition - 5 shots per XYZZY!! 42 chars!' %}
+<hr>
+
+<div class="example-tag">ZZT screenshot. Crop and "oversized" message.<br>
+{% verbatim %}{% am 'test-zzt-screenshot-2.png' crop='37,5,18,12' message='Ammunition - 5 shots per XYZZY!! 66 chars are used in this example!' %}{% endverbatim %}</div>
+{% am 'test-zzt-screenshot-2.png' crop='37,5,18,12' message='Ammunition - 5 shots per XYZZY!! 66 chars are used in this example!' %}
 <hr>
 
 <div class="example-tag">ZZT screenshot. Name and custom message.<br>{% verbatim %}{% am 'test-zzt-screenshot-3.png' name="Reginald" message='Gems give you health!' %}{% endverbatim %}</div>
