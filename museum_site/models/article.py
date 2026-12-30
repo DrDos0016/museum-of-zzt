@@ -99,6 +99,8 @@ class Article(BaseModel):
     secret = models.CharField(help_text=("Per-article key to allow non-patrons to read unpublished articles"), max_length=12, default="", blank=True)
     plug_patreon = models.BooleanField(help_text="Add a plug for the Patreon at the end of the article", default=True)
 
+    formatting_version = models.CharField(max_length=10, help_text="Format: YYYY.MM", default="2027.02")
+
     # Associations
     series = models.ManyToManyField("Series", default=None, blank=True)
 
@@ -128,15 +130,13 @@ class Article(BaseModel):
         if (context.get("request") and context["request"].GET.get("raw")) or kwargs.get("raw"):
             return "<textarea style='width:82ch;height:800px;margin:auto;margin-bottom:7px;'>{}</textarea>".format(self.content)
         if self.schema == "django":
-            context_data = {"TODO": "TODO", "CROP": "CROP", "path": self.path, "request": context.get("request")}  # Expected TODO usage.
+            context_data = {"TODO": "TODO", "CROP": "CROP", "path": self.path, "request": context.get("request"), "article": self}  # Expected TODO usage.
             head = "{% load static %}\n{% load site_tags %}\n{% load zzt_tags %}"
             return Template(head + self.content).render(Context(context_data))
         elif self.schema == "html":
             return mark_safe(self.content)
-        elif self.schema == "text":
-            return linebreaks(mark_safe(self.content))
-        elif self.schema == "80col":
-            return '<pre class="80col cp437" id="80col-content">{}</pre>'.format(self.content)
+        elif self.schema in ["text", "80col"]:
+            return self.content.replace("<!-- CONTENT END -->", "").replace("<", "&lt;").replace(">", "&gt;")
 
     def render_footnotes(self, context={}):
         """ Render footnotes for use in a django template -- assumes django schema """
@@ -310,3 +310,13 @@ class Article(BaseModel):
     def get_guideword_author(self): return self.author
     def get_guideword_category(self): return self.category
     def get_guideword_date(self): return self.publish_date.strftime(DATE_HR) if self.publish_date is not None else "- Unknown Date -"
+
+    def css_path(self):
+        if self.formatting_version == "v0":
+            return "css/article.css"
+        return f"css/article-{self.formatting_version}.css"
+
+    @property
+    def has_selectable_fonts(self):
+        """ Plaintext and 80column text schemas likely have ASCII art """
+        return True if self.schema in ["text", "80col"] else False
