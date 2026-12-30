@@ -1,0 +1,230 @@
+:root {
+    --article-width: 750px;
+}
+
+/* Schemas */
+/* End Schemas */
+
+/* Meta */
+#article-meta
+{
+    display:grid;
+    grid-template-areas: "preview info";
+    grid-template-columns:minmax(240px, auto) 1fr;
+    column-gap:8px;
+    width:100%;
+    margin:auto;
+
+    @media (max-width:500px) {
+        grid-template-areas:
+        "preview"
+        "info";
+    }
+
+    .preview-image { grid-area:preview; }
+    .preview-image.thumbnail { max-width:240px; }
+
+    .info { grid-area:info; }
+    .info > div { font-size:10pt; font-family:monospace;}
+    .info .revision-details { margin-left:2em;}
+    .summary { font-style:italic; font-weight:bold; }
+
+    h1, h2 { margin: 0px; }
+    p { font-size:12pt; }
+}
+/* End Meta */
+
+/* Navigation */
+.nav-actions-article-view { justify-content:center; }
+/* End Navigation */
+
+/* Article Body */
+article
+{
+    box-sizing:border-box;
+
+    &[data-schema="80col"] { font-family:cp437; line-height:12pt; }
+    &[data-schema="text"] { font-family:monospace; }
+
+    &[data-schema="80col"], &[data-schema="text"]
+    {
+        font-size:14pt;
+        white-space-collapse:preserve;
+
+        &.cp437 {
+            font-family: cp437;
+            line-height:12pt;
+        }
+        &.mono {
+            font-family: monospace;
+            line-height:initial;
+        }
+
+        p { max-width: initial; }
+    }
+
+    p, li, code, h1, h2, h3, h4, blockquote {
+        max-width:var(--article-width);
+        margin-left:auto;
+        margin-right:auto;
+    }
+
+    blockquote {
+        box-sizing:border-box;
+    }
+
+    .youtube-embed iframe {
+        width:360px;
+        height:202px;
+        @media (width >= 510px) { width:480px; height:270px; }
+        @media (width >= 1060px) { width:640px; height:360px; }
+        @media (width >= 1420px) { width:853px; height:480px; }
+        @media (width >= 1525px) { width:960px; height:540px; }
+    }
+}
+/* End Article Body */
+
+/* Article Media */
+.article-media
+{
+    border:6px ridge var(--ega-gray);
+    margin:14px auto 14px auto;
+    max-width:95vw;
+    overflow:auto;
+
+    &.rescaled { border:6px ridge var(--ega-purple); }
+
+    &.eng-zzt { width:640px; }
+    &.eng-nonzzt { width:fit-content; }
+
+    img {
+        display:block;
+        image-rendering:pixelated;
+        object-position:0px 0px;
+        width:100%;
+        height:100%;
+        overflow:auto;
+    }
+
+    &.nonzzt img
+    {
+        width:auto;
+        height:auto;
+    }
+
+    img.cropped
+    {
+        object-fit:none;
+    }
+}
+
+.media-caption
+{
+    background:var(--ega-gray);
+    font-family:cp437;
+    text-align:center;
+    padding:0.25ch 1ch 0.25ch 1ch;
+    border:6px ridge var(--border-color);
+    max-width:400px;
+    margin:7px auto 7px auto;
+    font-size:21px
+}
+
+.media-message
+{
+    background:var(--ega-black);
+    font-family:cp437;
+    text-align:center;
+    color:var(--ega-green);
+    width:fit-content;
+    max-width:700px;
+    margin:auto;
+    padding:0.25ch 1ch 0.25ch 1ch;
+    font-size:28px;
+    border:6px ridge var(--ega-gray);
+}
+
+.media-name
+{
+    background:var(--ega-darkblue);
+    font-family:cp437;
+    text-align:center;
+    color:var(--ega-yellow);
+    width:fit-content;
+    margin:auto;
+    padding:0.25ch 1ch 0.25ch 1ch;
+    min-width:200px;
+    font-size:21px;
+    border:6px ridge var(--ega-gray);
+}
+
+.lit-caption
+{
+    color:var(--ega-yellow);
+    background:var(--ega-black);
+}
+/* End Article Media */
+
+/* Footnotes */
+.footnotes
+{
+    font-size:smaller;
+    list-style:none;
+    box-sizing:border-box;
+    max-width:600px;
+    margin:auto;
+    margin-top:14px;
+    padding:0px 0px 7px 0px;
+
+    & li
+    {
+        border-top:1px dashed var(--border-color);
+        padding-top:4px;
+        padding-left:1ch;
+        padding-right:1ch;
+        margin-bottom:4px;
+    }
+
+    & li:last-child
+    {
+        padding-bottom:4px;
+        border-bottom:1px dashed var(--border-color);
+    }
+}
+
+.fn-inline
+{
+    width:480px;
+    max-width:50%;
+    margin:10px;
+    padding:10px;
+    border:3px solid var(--border-color);
+    border-radius:12px;
+    background:var(--notice-bg);
+    position:absolute;
+}
+/* End Footnotes */
+
+/* Image Sets */
+.image-set
+{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:flex-start;
+    justify-content:space-evenly;
+    max-width:800px;
+    margin:auto;
+}
+
+.image-set img
+{
+    margin:7px 4px 7px 4px;
+    border:1px solid var(--border-color);
+}
+
+.image-set img.thumbnail
+{
+    width:240px;
+    max-width:30%;
+}
+/* End Image Sets */
